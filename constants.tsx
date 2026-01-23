@@ -1,45 +1,61 @@
 
-import { Association, User, UserRole, PaymentStatus, Announcement, Idea, IdeaStatus, RegistrationStatus } from './types';
+import { UserRole, UserStatus, User, Poll } from './types';
 
-export const ASSOCIATIONS: Association[] = [
-  { 
-    id: 'foundation-assoc', 
-    name: 'Associação em Fundação', 
-    brandColor: '#10b981', 
-    minSupportsForDirectorReview: 3,
-    pixKey: 'pendente',
-    monthlyValue: 0,
-    annualValue: 0,
-    statute: 'Estatuto Inicial em elaboração pelo Fundador Técnico.',
-    statuteUpdatedAt: '01/01/2024',
-    statuteHistory: [],
-    isFoundationMode: true
-  }
-];
-
-export const MOCK_USER: User = {
-  id: 'user-founder',
-  name: 'Desenvolvedor Master',
-  email: 'dev@plataforma.com',
-  role: UserRole.FOUNDER,
-  associationId: 'foundation-assoc',
-  status: PaymentStatus.ACTIVE,
-  registrationStatus: RegistrationStatus.APPROVED,
-  startDate: '01/01/2024',
-  limitDate: '31/12/2024',
-  dueDate: '01/01/2025',
-  contributionType: 'ANUAL'
-};
-
-export const MOCK_ANNOUNCEMENTS: Announcement[] = [
+export const INITIAL_USERS: User[] = [
   {
-    id: 'ann-1',
-    associationId: 'foundation-assoc',
-    title: 'Modo Fundação Ativo',
-    content: 'O sistema está em modo de configuração técnica. Aguardando cadastro da Mesa Diretora para transferência de controle institucional.',
-    date: '01/01/2024',
-    author: 'Fundador Técnico'
+    id: 'founder-1',
+    name: 'Fundador do Sistema',
+    email: 'fundador@associacao.com',
+    role: UserRole.FOUNDER,
+    status: UserStatus.APPROVED,
+    joinedAt: new Date().toISOString(),
+    paymentStatus: 'UP_TO_DATE'
+  },
+  {
+    id: 'board-1',
+    name: 'Presidente da Mesa',
+    email: 'mesa@associacao.com',
+    role: UserRole.BOARD,
+    status: UserStatus.APPROVED,
+    joinedAt: new Date().toISOString(),
+    paymentStatus: 'UP_TO_DATE'
+  },
+  {
+    id: 'tech-1',
+    name: 'Suporte Técnico',
+    email: 'tech@associacao.com',
+    role: UserRole.TECH_SUPPORT,
+    status: UserStatus.APPROVED,
+    joinedAt: new Date().toISOString(),
+    paymentStatus: 'UP_TO_DATE'
   }
 ];
 
-export const MOCK_IDEAS: Idea[] = [];
+export const INITIAL_STATUTE = `
+# ESTATUTO SOCIAL DA ASSOCIAÇÃO
+
+## Artigo 1º - Da Denominação e Sede
+A associação reger-se-á por este estatuto e pelas disposições legais aplicáveis.
+
+## Artigo 2º - Dos Objetivos
+Promover o bem-estar dos associados e a gestão eficiente dos recursos.
+
+## Artigo 3º - Da Admissão
+Qualquer interessado poderá solicitar ingresso, sujeito à aprovação da Mesa Diretora.
+`;
+
+export const INITIAL_POLLS: Poll[] = [
+  {
+    id: '1',
+    title: 'Nova Sede Social',
+    description: 'Devemos alugar um novo espaço para reuniões presenciais?',
+    options: [
+      { id: 'opt1', text: 'Sim, precisamos de espaço físico', votes: 12 },
+      { id: 'opt2', text: 'Não, o modelo digital é suficiente', votes: 5 }
+    ],
+    createdBy: 'board-1',
+    status: 'APPROVED',
+    type: 'POLL',
+    votes: []
+  }
+];
