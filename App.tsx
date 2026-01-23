@@ -97,7 +97,7 @@ const App: React.FC = () => {
           </div>
         ) : (
           <Routes>
-            <Route path="/login" element={<LoginPage config={config} onLogin={handleLogin} users={users} />} />
+            <Route path="/login" element={<LoginPage config={config} onLogin={handleLogin} users={users} onUpdateUsers={handleUpdateUsers} />} />
             <Route path="/registrar" element={<RegisterPage users={users} onRegister={handleUpdateUsers} />} />
             <Route path="*" element={<Navigate to="/login" />} />
           </Routes>

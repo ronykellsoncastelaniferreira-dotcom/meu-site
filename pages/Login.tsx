@@ -7,15 +7,19 @@ interface LoginProps {
   config: AssociationConfig;
   onLogin: (user: User) => void;
   users: User[];
+  onUpdateUsers: (users: User[]) => void;
 }
 
-const LoginPage: React.FC<LoginProps> = ({ config, onLogin, users }) => {
+const LoginPage: React.FC<LoginProps> = ({ config, onLogin, users, onUpdateUsers }) => {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
+  const FOUNDER_EMAIL = 'ronyf4628@gmail.com';
+
   const handleRoleLogin = (role: UserRole) => {
+    // For testing existing mock users
     const user = users.find(u => u.role === role && u.status === UserStatus.APPROVED);
     if (user) {
       onLogin(user);
@@ -27,6 +31,36 @@ const LoginPage: React.FC<LoginProps> = ({ config, onLogin, users }) => {
 
   const handleManualLogin = (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Especial Logic for Founder Email
+    if (email === FOUNDER_EMAIL) {
+      let founderUser = users.find(u => u.email === FOUNDER_EMAIL);
+      
+      if (!founderUser) {
+        // Auto-create founder if doesn't exist
+        founderUser = {
+          id: 'founder-primary',
+          name: 'Fundador Principal',
+          email: FOUNDER_EMAIL,
+          role: UserRole.FOUNDER,
+          status: UserStatus.APPROVED,
+          joinedAt: new Date().toISOString(),
+          paymentStatus: 'UP_TO_DATE'
+        };
+        onUpdateUsers([...users, founderUser]);
+      } else {
+        // Ensure role and status are correct even if modified manually in store
+        if (founderUser.role !== UserRole.FOUNDER || founderUser.status !== UserStatus.APPROVED) {
+          founderUser = { ...founderUser, role: UserRole.FOUNDER, status: UserStatus.APPROVED };
+          onUpdateUsers(users.map(u => u.email === FOUNDER_EMAIL ? founderUser! : u));
+        }
+      }
+
+      onLogin(founderUser);
+      navigate('/');
+      return;
+    }
+
     const user = users.find(u => u.email === email);
     if (!user) {
       setError('E-mail não cadastrado em nossa base.');
@@ -52,17 +86,9 @@ const LoginPage: React.FC<LoginProps> = ({ config, onLogin, users }) => {
             <p className="text-slate-500 mt-2 font-medium">Gestão Associativa Profissional</p>
           </div>
 
-          {/* OBRIGATÓRIO: Botão Fundador em destaque */}
-          <button 
-            onClick={() => handleRoleLogin(UserRole.FOUNDER)}
-            className="w-full mb-8 bg-orange-600 text-white py-4 rounded-2xl font-black text-lg hover:bg-orange-700 transition-all shadow-lg flex items-center justify-center gap-3 active:scale-95 border-b-4 border-orange-800"
-          >
-            <i className="fa-solid fa-crown text-xl"></i> ENTRAR COMO FUNDADOR
-          </button>
-
           <div className="relative mb-8">
             <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-200"></span></div>
-            <div className="relative flex justify-center text-xs uppercase font-bold"><span className="bg-white px-4 text-slate-400">Ou use sua conta</span></div>
+            <div className="relative flex justify-center text-xs uppercase font-bold"><span className="bg-white px-4 text-slate-400">Entre com sua conta</span></div>
           </div>
 
           <form onSubmit={handleManualLogin} className="space-y-5">
