@@ -8,11 +8,23 @@ interface FinanceProps {
 }
 
 const FinancePage: React.FC<FinanceProps> = ({ currentUser, users }) => {
-  const isBoard = currentUser.role === UserRole.FOUNDER || currentUser.role === UserRole.BOARD;
+  const isFounder = currentUser.role === UserRole.FOUNDER;
+  const isBoard = currentUser.role === UserRole.BOARD;
+  
+  // Rule: Founder sees admin list, but detailed cash box is BOARD only
+  const canSeeMemberStatus = isFounder || isBoard;
+  const canSeeDetailedFinances = isBoard;
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-slate-800">Situação Financeira</h2>
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold text-slate-800">Situação Financeira</h2>
+        {isFounder && (
+            <div className="bg-orange-100 text-orange-800 px-4 py-1 rounded-full text-xs font-black flex items-center gap-2">
+                <i className="fa-solid fa-crown"></i> VISÃO DE FUNDADOR
+            </div>
+        )}
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
@@ -40,18 +52,44 @@ const FinancePage: React.FC<FinanceProps> = ({ currentUser, users }) => {
           </div>
 
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <h3 className="font-bold text-lg p-6 border-b">Histórico de Lançamentos</h3>
+            <div className="p-6 border-b flex justify-between items-center">
+                <h3 className="font-bold text-lg">Caixa da Associação</h3>
+                {!canSeeDetailedFinances && (
+                    <span className="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded uppercase font-bold">Acesso Restrito</span>
+                )}
+            </div>
+            
             <div className="p-12 text-center">
-              <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
-                <i className="fa-solid fa-list-check text-2xl"></i>
-              </div>
-              <p className="text-slate-500">Módulo financeiro em implantação estrutural.</p>
-              <p className="text-xs text-slate-400 mt-1">Conforme Art. 12 do Estatuto</p>
+              {canSeeDetailedFinances ? (
+                <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                            <p className="text-xs font-bold text-emerald-600 uppercase">Total em Caixa</p>
+                            <p className="text-3xl font-black text-slate-800 tracking-tight">R$ 12.450,00</p>
+                        </div>
+                        <div className="p-4 bg-red-50 rounded-xl border border-red-100">
+                            <p className="text-xs font-bold text-red-600 uppercase">Previsão de Saída</p>
+                            <p className="text-3xl font-black text-slate-800 tracking-tight">R$ 3.200,00</p>
+                        </div>
+                    </div>
+                    <p className="text-sm text-slate-500 italic">Valores detalhados visíveis apenas para a Mesa Diretora.</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                    <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
+                        <i className="fa-solid fa-lock text-2xl"></i>
+                    </div>
+                    <p className="text-slate-500 font-medium">Os valores financeiros detalhados e o fluxo de caixa são visíveis apenas para a <strong>Mesa Diretora</strong>.</p>
+                    {isFounder && (
+                        <p className="text-xs text-orange-600 font-bold">O papel FUNDADOR tem visão administrativa, mas não acesso ao caixa direto.</p>
+                    )}
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {isBoard && (
+        {canSeeMemberStatus && (
           <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col h-full">
             <h3 className="font-bold text-lg mb-4">Inadimplência (Admin)</h3>
             <div className="space-y-3">

@@ -11,10 +11,6 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ user, isOpen, setIsOpen, onLogout }) => {
-  const isFounder = user.role === UserRole.FOUNDER;
-  const isBoard = user.role === UserRole.BOARD;
-  const isTech = user.role === UserRole.TECH_SUPPORT;
-
   const links = [
     { to: '/', icon: 'fa-chart-line', label: 'Painel', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.MEMBER, UserRole.TECH_SUPPORT] },
     { to: '/vitrine', icon: 'fa-store', label: 'Vitrine', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.MEMBER] },
@@ -25,7 +21,10 @@ const Sidebar: React.FC<SidebarProps> = ({ user, isOpen, setIsOpen, onLogout }) 
     { to: '/configuracoes', icon: 'fa-gears', label: 'Ajustes', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.TECH_SUPPORT] },
   ];
 
-  const filteredLinks = links.filter(link => link.roles.includes(user.role));
+  // Logic: FOUNDER sees everything. Others see based on their role definition.
+  const filteredLinks = links.filter(link => 
+    user.role === UserRole.FOUNDER || link.roles.includes(user.role)
+  );
 
   return (
     <>
@@ -67,6 +66,10 @@ const Sidebar: React.FC<SidebarProps> = ({ user, isOpen, setIsOpen, onLogout }) 
           </nav>
 
           <div className="p-4 border-t border-slate-800">
+            <div className="px-4 py-2 mb-2">
+                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sessão Atual</p>
+                <p className="text-xs font-bold text-blue-400">{user.role}</p>
+            </div>
             <button 
               onClick={onLogout}
               className="w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"

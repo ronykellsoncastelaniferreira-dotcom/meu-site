@@ -10,6 +10,8 @@ interface DashboardProps {
 
 const Dashboard: React.FC<DashboardProps> = ({ user, users, polls }) => {
   const isTechSupport = user.role === UserRole.TECH_SUPPORT;
+  const isFounder = user.role === UserRole.FOUNDER;
+  const isBoard = user.role === UserRole.BOARD;
   
   const pendingUsersCount = users.filter(u => u.status === UserStatus.PENDING).length;
   const approvedUsersCount = users.filter(u => u.status === UserStatus.APPROVED).length;
@@ -17,20 +19,23 @@ const Dashboard: React.FC<DashboardProps> = ({ user, users, polls }) => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-3xl p-8 text-white shadow-2xl relative overflow-hidden">
+      <div className={`bg-gradient-to-br ${isFounder ? 'from-orange-600 to-orange-800' : 'from-slate-800 to-slate-900'} rounded-3xl p-8 text-white shadow-2xl relative overflow-hidden`}>
         <div className="absolute top-0 right-0 p-8 opacity-10 text-8xl rotate-12">
-           <i className="fa-solid fa-handshake"></i>
+           <i className={`fa-solid ${isFounder ? 'fa-crown' : 'fa-handshake'}`}></i>
         </div>
         <div className="relative z-10">
-          <h2 className="text-4xl font-black tracking-tight">Bem-vindo, {user.name.split(' ')[0]}!</h2>
-          <p className="mt-2 text-slate-300 font-medium text-lg">
-            {isTechSupport ? 'Painel Técnico de Estrutura e Layout' : 'Acompanhe as novidades da sua associação.'}
+          <h2 className="text-4xl font-black tracking-tight">
+            {isFounder ? 'Fundador, ' : 'Bem-vindo, '}{user.name.split(' ')[0]}!
+          </h2>
+          <p className="mt-2 text-slate-100 font-medium text-lg">
+            {isFounder ? 'Você tem acesso total de supervisão e manutenção.' : 
+             isTechSupport ? 'Painel Técnico de Estrutura e Layout' : 'Acompanhe as novidades da sua associação.'}
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {!isTechSupport && (user.role === UserRole.FOUNDER || user.role === UserRole.BOARD) && (
+        {!isTechSupport && (isFounder || isBoard) && (
           <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex justify-between items-center mb-6">
               <h3 className="font-bold text-slate-500 uppercase tracking-widest text-xs">Aprovações Pendentes</h3>

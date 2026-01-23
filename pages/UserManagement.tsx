@@ -9,6 +9,8 @@ interface UserManagementProps {
 }
 
 const UserManagement: React.FC<UserManagementProps> = ({ currentUser, users, onUpdateUsers }) => {
+  const isFounder = currentUser.role === UserRole.FOUNDER;
+
   const handleApprove = (userId: string) => {
     const updated = users.map(u => u.id === userId ? { ...u, status: UserStatus.APPROVED } : u);
     onUpdateUsers(updated);
@@ -24,10 +26,24 @@ const UserManagement: React.FC<UserManagementProps> = ({ currentUser, users, onU
     onUpdateUsers(updated);
   };
 
+  // Helper to obscure sensitive email data if founder is viewing (PII Protection)
+  const formatEmail = (email: string) => {
+    if (!isFounder) return email;
+    const [name, domain] = email.split('@');
+    return `${name.substring(0, 2)}***@${domain}`;
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-slate-800">Gestão de Membros</h2>
+        <div>
+          <h2 className="text-2xl font-bold text-slate-800">Gestão de Membros</h2>
+          {isFounder && (
+            <p className="text-xs text-orange-600 font-bold flex items-center gap-1 mt-1">
+              <i className="fa-solid fa-shield-halved"></i> MODO FUNDADOR: Dados sensíveis protegidos (LGPD)
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
@@ -46,20 +62,20 @@ const UserManagement: React.FC<UserManagementProps> = ({ currentUser, users, onU
                 <tr key={user.id} className="hover:bg-slate-50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="font-semibold text-slate-800">{user.name}</div>
-                    <div className="text-sm text-slate-500">{user.email}</div>
+                    <div className="text-sm text-slate-500 font-mono">{formatEmail(user.email)}</div>
                   </td>
                   <td className="px-6 py-4">
-                    {currentUser.role === UserRole.FOUNDER ? (
+                    {(currentUser.role === UserRole.FOUNDER || currentUser.role === UserRole.BOARD) ? (
                       <select 
                         value={user.role}
-                        disabled={user.role === UserRole.FOUNDER}
+                        disabled={user.role === UserRole.FOUNDER && user.id === 'founder-1'}
                         onChange={(e) => handleRoleChange(user.id, e.target.value as UserRole)}
-                        className="bg-white border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-blue-500"
+                        className="bg-white border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-blue-500 font-bold text-slate-700"
                       >
                         <option value={UserRole.FOUNDER}>Fundador</option>
                         <option value={UserRole.BOARD}>Mesa Diretora</option>
                         <option value={UserRole.MEMBER}>Associado</option>
-                        <option value={UserRole.TECH_SUPPORT}>Suporte</option>
+                        <option value={UserRole.TECH_SUPPORT}>Suporte Técnico</option>
                       </select>
                     ) : (
                       <span className="text-sm bg-slate-100 px-2 py-1 rounded text-slate-600 font-medium">
@@ -97,11 +113,9 @@ const UserManagement: React.FC<UserManagementProps> = ({ currentUser, users, onU
                           </button>
                         </>
                       )}
-                      {user.role !== UserRole.FOUNDER && (
-                        <button className="p-2 text-slate-400 hover:text-slate-600">
-                          <i className="fa-solid fa-ellipsis-vertical"></i>
-                        </button>
-                      )}
+                      <button className="p-2 text-slate-400 hover:text-slate-600">
+                        <i className="fa-solid fa-ellipsis-vertical"></i>
+                      </button>
                     </div>
                   </td>
                 </tr>
