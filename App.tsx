@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { User, UserRole, UserStatus, AssociationConfig, Poll } from './types';
-import { getStore, saveUsers, saveConfig, savePolls, saveCurrentUser } from './store';
+import { User, UserRole, UserStatus, AssociationConfig, Poll, ShowcaseItem } from './types';
+import { getStore, saveUsers, saveConfig, savePolls, saveCurrentUser, saveShowcase } from './store';
 
 // Components
 import Navbar from './components/Navbar';
@@ -15,11 +15,13 @@ import PollsPage from './pages/Polls';
 import FinancePage from './pages/Finance';
 import SettingsPage from './pages/Settings';
 import RegisterPage from './pages/Register';
+import ShowcasePage from './pages/Showcase';
 
 const App: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [config, setConfig] = useState<AssociationConfig>({ name: '', statute: '' });
   const [polls, setPolls] = useState<Poll[]>([]);
+  const [showcase, setShowcase] = useState<ShowcaseItem[]>([]);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -28,6 +30,7 @@ const App: React.FC = () => {
     setUsers(store.users);
     setConfig(store.config);
     setPolls(store.polls);
+    setShowcase(store.showcase);
     setCurrentUser(store.currentUser);
   }, []);
 
@@ -44,6 +47,11 @@ const App: React.FC = () => {
   const handleUpdatePolls = (newPolls: Poll[]) => {
     setPolls(newPolls);
     savePolls(newPolls);
+  };
+
+  const handleUpdateShowcase = (newItems: ShowcaseItem[]) => {
+    setShowcase(newItems);
+    saveShowcase(newItems);
   };
 
   const handleLogin = (user: User) => {
@@ -76,6 +84,7 @@ const App: React.FC = () => {
               <main className="flex-1 content-area p-4 md:p-6 lg:p-8">
                 <Routes>
                   <Route path="/" element={<Dashboard user={currentUser} users={users} polls={polls} />} />
+                  <Route path="/vitrine" element={<ShowcasePage currentUser={currentUser} showcaseItems={showcase} onUpdateShowcase={handleUpdateShowcase} />} />
                   <Route path="/usuarios" element={<UserManagement currentUser={currentUser} users={users} onUpdateUsers={handleUpdateUsers} />} />
                   <Route path="/estatuto" element={<StatutePage currentUser={currentUser} config={config} onUpdateConfig={handleUpdateConfig} />} />
                   <Route path="/enquetes" element={<PollsPage currentUser={currentUser} polls={polls} onUpdatePolls={handleUpdatePolls} />} />

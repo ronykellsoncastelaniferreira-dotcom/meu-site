@@ -17,6 +17,7 @@ const Sidebar: React.FC<SidebarProps> = ({ user, isOpen, setIsOpen, onLogout }) 
 
   const links = [
     { to: '/', icon: 'fa-chart-line', label: 'Painel', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.MEMBER, UserRole.TECH_SUPPORT] },
+    { to: '/vitrine', icon: 'fa-store', label: 'Vitrine', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.MEMBER] },
     { to: '/usuarios', icon: 'fa-users', label: 'Membros', roles: [UserRole.FOUNDER, UserRole.BOARD] },
     { to: '/estatuto', icon: 'fa-scroll', label: 'Estatuto', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.MEMBER, UserRole.TECH_SUPPORT] },
     { to: '/enquetes', icon: 'fa-square-poll-vertical', label: 'Enquetes & Ideias', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.MEMBER] },

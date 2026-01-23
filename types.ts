@@ -34,6 +34,23 @@ export interface Poll {
   votes?: string[]; // user IDs who voted
 }
 
+export enum ShowcaseItemStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED'
+}
+
+export interface ShowcaseItem {
+  id: string;
+  name: string;
+  description: string;
+  value: number;
+  observations: string;
+  status: ShowcaseItemStatus;
+  suggestedBy: string;
+  suggestedByName: string;
+}
+
 export interface AssociationConfig {
   name: string;
   statute: string;
