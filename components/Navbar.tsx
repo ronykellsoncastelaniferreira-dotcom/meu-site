@@ -5,10 +5,14 @@ import { User, UserRole } from '../types';
 interface NavbarProps {
   assocName: string;
   user: User;
+  previewRole: UserRole | null;
+  setPreviewRole: (role: UserRole | null) => void;
   onMenuClick: () => void;
 }
 
-const Navbar: React.FC<NavbarProps> = ({ assocName, user, onMenuClick }) => {
+const Navbar: React.FC<NavbarProps> = ({ assocName, user, previewRole, setPreviewRole, onMenuClick }) => {
+  const isActualFounder = user.role === UserRole.FOUNDER;
+
   const getRoleLabel = (role: UserRole) => {
     switch (role) {
       case UserRole.FOUNDER: return 'Fundador';
@@ -31,13 +35,38 @@ const Navbar: React.FC<NavbarProps> = ({ assocName, user, onMenuClick }) => {
           {assocName || 'Sistema Associativo'}
         </h1>
       </div>
-      <div className="flex items-center gap-4">
-        <div className="hidden sm:flex flex-col items-end">
-          <span className="text-sm font-semibold text-slate-700">{user.name}</span>
-          <span className="text-xs text-slate-500 uppercase tracking-wider">{getRoleLabel(user.role)}</span>
-        </div>
-        <div className="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold shadow-sm">
-          {user.name.charAt(0).toUpperCase()}
+
+      <div className="flex items-center gap-6">
+        {/* Founder View Switcher */}
+        {isActualFounder && (
+          <div className="hidden lg:flex items-center gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <span className="text-[10px] font-black text-slate-400 px-2 uppercase">Ver como:</span>
+            {[UserRole.FOUNDER, UserRole.BOARD, UserRole.MEMBER, UserRole.TECH_SUPPORT].map((role) => (
+              <button
+                key={role}
+                onClick={() => setPreviewRole(role === UserRole.FOUNDER ? null : role)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  (previewRole === role || (previewRole === null && role === UserRole.FOUNDER))
+                    ? 'bg-white text-blue-600 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {getRoleLabel(role)}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="flex items-center gap-4">
+          <div className="hidden sm:flex flex-col items-end">
+            <span className="text-sm font-semibold text-slate-700">{user.name}</span>
+            <span className="text-xs text-slate-500 uppercase tracking-wider">
+              {previewRole ? `Visualizando como ${getRoleLabel(previewRole)}` : getRoleLabel(user.role)}
+            </span>
+          </div>
+          <div className="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold shadow-sm border-2 border-white">
+            {user.name.charAt(0).toUpperCase()}
+          </div>
         </div>
       </div>
     </header>

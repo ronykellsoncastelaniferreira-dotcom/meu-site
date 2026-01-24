@@ -4,13 +4,14 @@ import { NavLink } from 'react-router-dom';
 import { User, UserRole } from '../types';
 
 interface SidebarProps {
-  user: User;
+  user: User; // This is the user with the effective (preview) role
+  actualRole: UserRole; // This is the real role of the logged user
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   onLogout: () => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ user, isOpen, setIsOpen, onLogout }) => {
+const Sidebar: React.FC<SidebarProps> = ({ user, actualRole, isOpen, setIsOpen, onLogout }) => {
   const links = [
     { to: '/', icon: 'fa-chart-line', label: 'Painel', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.MEMBER, UserRole.TECH_SUPPORT] },
     { to: '/vitrine', icon: 'fa-store', label: 'Vitrine', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.MEMBER] },
@@ -21,7 +22,7 @@ const Sidebar: React.FC<SidebarProps> = ({ user, isOpen, setIsOpen, onLogout }) 
     { to: '/configuracoes', icon: 'fa-gears', label: 'Ajustes', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.TECH_SUPPORT] },
   ];
 
-  // Logic: FOUNDER sees everything. Others see based on their role definition.
+  // Logic: Use effective user.role to filter links
   const filteredLinks = links.filter(link => 
     user.role === UserRole.FOUNDER || link.roles.includes(user.role)
   );
@@ -67,8 +68,13 @@ const Sidebar: React.FC<SidebarProps> = ({ user, isOpen, setIsOpen, onLogout }) 
 
           <div className="p-4 border-t border-slate-800">
             <div className="px-4 py-2 mb-2">
-                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sessão Atual</p>
-                <p className="text-xs font-bold text-blue-400">{user.role}</p>
+                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sessão Autêntica</p>
+                <p className="text-xs font-bold text-blue-400">{actualRole}</p>
+                {user.role !== actualRole && (
+                  <p className="text-[10px] text-amber-500 font-bold mt-1 animate-pulse">
+                    <i className="fa-solid fa-eye mr-1"></i> VISUALIZANDO COMO {user.role}
+                  </p>
+                )}
             </div>
             <button 
               onClick={onLogout}
