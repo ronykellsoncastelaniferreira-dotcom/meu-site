@@ -27,7 +27,9 @@ const PollsPage: React.FC<PollsProps> = ({ currentUser, polls, onUpdatePolls }) 
         { id: '1', text: 'Sim / Concordo', votes: 0 },
         { id: '2', text: 'Não / Discordo', votes: 0 }
       ],
-      votes: []
+      votes: [],
+      // Added missing associationId from current user context
+      associationId: currentUser.associationId
     };
     onUpdatePolls([...polls, newPoll]);
     setShowCreate(false);

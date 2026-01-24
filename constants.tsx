@@ -9,7 +9,9 @@ export const INITIAL_USERS: User[] = [
     role: UserRole.FOUNDER,
     status: UserStatus.APPROVED,
     joinedAt: new Date().toISOString(),
-    paymentStatus: 'UP_TO_DATE'
+    paymentStatus: 'UP_TO_DATE',
+    // Added missing associationId
+    associationId: 'platform_core'
   },
   {
     id: 'board-1',
@@ -18,7 +20,9 @@ export const INITIAL_USERS: User[] = [
     role: UserRole.BOARD,
     status: UserStatus.APPROVED,
     joinedAt: new Date().toISOString(),
-    paymentStatus: 'UP_TO_DATE'
+    paymentStatus: 'UP_TO_DATE',
+    // Added missing associationId
+    associationId: 'platform_core'
   },
   {
     id: 'tech-1',
@@ -27,7 +31,9 @@ export const INITIAL_USERS: User[] = [
     role: UserRole.TECH_SUPPORT,
     status: UserStatus.APPROVED,
     joinedAt: new Date().toISOString(),
-    paymentStatus: 'UP_TO_DATE'
+    paymentStatus: 'UP_TO_DATE',
+    // Added missing associationId
+    associationId: 'platform_core'
   }
 ];
 
@@ -56,6 +62,8 @@ export const INITIAL_POLLS: Poll[] = [
     createdBy: 'board-1',
     status: 'APPROVED',
     type: 'POLL',
-    votes: []
+    votes: [],
+    // Added missing associationId
+    associationId: 'platform_core'
   }
 ];

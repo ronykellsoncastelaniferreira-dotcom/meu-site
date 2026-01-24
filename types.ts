@@ -9,7 +9,8 @@ export enum UserRole {
 export enum UserStatus {
   PENDING = 'PENDING',
   APPROVED = 'APPROVED',
-  REJECTED = 'REJECTED'
+  REJECTED = 'REJECTED',
+  INVITED = 'INVITED'
 }
 
 export interface User {
@@ -21,6 +22,32 @@ export interface User {
   status: UserStatus;
   joinedAt: string;
   paymentStatus: 'UP_TO_DATE' | 'OVERDUE';
+  associationId: string; // Multi-association isolation
+  isPrimary?: boolean;   // The buyer/owner of the association
+  isTechAuthorized?: boolean; // Specific for Tech Support role
+}
+
+export interface Association {
+  id: string;
+  name: string;
+  ownerId: string;
+  createdAt: string;
+}
+
+export interface Invitation {
+  email: string;
+  role: UserRole;
+  associationId: string;
+  invitedBy: string;
+}
+
+export interface PrivateMessage {
+  id: string;
+  senderId: string;
+  receiverId: string;
+  content: string;
+  timestamp: string;
+  associationId: string;
 }
 
 export interface Poll {
@@ -31,7 +58,8 @@ export interface Poll {
   createdBy: string;
   status: 'PENDING' | 'APPROVED' | 'CLOSED';
   type: 'POLL' | 'IDEA';
-  votes?: string[]; // user IDs who voted
+  votes?: string[];
+  associationId: string;
 }
 
 export enum ShowcaseItemStatus {
@@ -49,6 +77,7 @@ export interface ShowcaseItem {
   status: ShowcaseItemStatus;
   suggestedBy: string;
   suggestedByName: string;
+  associationId: string;
 }
 
 export interface AssociationConfig {

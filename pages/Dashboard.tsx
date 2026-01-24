@@ -9,123 +9,104 @@ interface DashboardProps {
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ user, users, polls }) => {
-  const isTechSupport = user.role === UserRole.TECH_SUPPORT;
+  const isTech = user.role === UserRole.TECH_SUPPORT;
   const isFounder = user.role === UserRole.FOUNDER;
-  const isBoard = user.role === UserRole.BOARD;
+  const isBoard = user.role === UserRole.BOARD || isFounder;
   
-  const pendingUsersCount = users.filter(u => u.status === UserStatus.PENDING).length;
-  const approvedUsersCount = users.filter(u => u.status === UserStatus.APPROVED).length;
-  const activePollsCount = polls.filter(p => p.status === 'APPROVED').length;
+  const pendingUsers = users.filter(u => u.status === UserStatus.PENDING).length;
+  const activeMembers = users.filter(u => u.status === UserStatus.APPROVED).length;
 
   return (
-    <div className="space-y-6">
-      <div className={`bg-gradient-to-br ${isFounder ? 'from-orange-600 to-red-700' : isBoard ? 'from-blue-700 to-indigo-900' : isTechSupport ? 'from-slate-700 to-slate-900' : 'from-emerald-700 to-emerald-900'} rounded-[40px] p-8 md:p-12 text-white shadow-2xl relative overflow-hidden transition-all duration-500`}>
-        <div className="absolute top-0 right-0 p-8 opacity-10 text-[180px] rotate-12 -mr-10 -mt-10">
-           <i className={`fa-solid ${isFounder ? 'fa-crown' : isBoard ? 'fa-building-columns' : isTechSupport ? 'fa-microchip' : 'fa-user'}`}></i>
-        </div>
-        <div className="relative z-10 max-w-2xl">
-          <div className="flex items-center gap-4 mb-4">
-             <span className="px-4 py-1.5 bg-white/20 backdrop-blur-md rounded-full text-xs font-black uppercase tracking-widest border border-white/30">
-                {isFounder ? 'Fundador do Sistema' : isBoard ? 'Mesa Diretora' : isTechSupport ? 'Suporte Autorizado' : 'Associado Ativo'}
-             </span>
-          </div>
-          <h2 className="text-4xl md:text-5xl font-black tracking-tight leading-tight">
-            Olá, {user.name.split(' ')[0]}!
-          </h2>
-          <p className="mt-4 text-white/80 font-medium text-lg md:text-xl">
-            {isFounder ? 'Painel de supervisão global. Você pode alternar entre todas as áreas e testar as funcionalidades da plataforma.' : 
-             isBoard ? 'Painel administrativo completo. Gerencie membros, finanças e o estatuto da associação.' :
-             isTechSupport ? 'Interface de configuração técnica. Ajuste o comportamento visual e estrutural do PWA.' :
-             'Sua área de associado. Participe de enquetes, acompanhe seu status e visualize a vitrine.'}
-          </p>
-        </div>
+    <div className="space-y-8 pb-10">
+      <div className={`relative overflow-hidden p-10 md:p-14 rounded-[50px] text-white shadow-2xl transition-all duration-700 bg-gradient-to-br ${
+        isFounder ? 'from-orange-500 to-red-800' : 
+        isBoard ? 'from-blue-600 to-indigo-900' :
+        isTech ? 'from-slate-700 to-black' :
+        'from-emerald-600 to-teal-900'
+      }`}>
+         <div className="absolute top-0 right-0 p-10 opacity-10 text-[200px] rotate-12 -mt-20 -mr-20">
+            <i className={`fa-solid ${isFounder ? 'fa-crown' : isBoard ? 'fa-building-columns' : isTech ? 'fa-microchip' : 'fa-user-astronaut'}`}></i>
+         </div>
+         
+         <div className="relative z-10 space-y-6">
+            <span className="bg-white/20 backdrop-blur-xl px-5 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.2em] border border-white/30">
+               {isFounder ? 'Master Platform Founder' : `Associação: ${user.associationId.toUpperCase()}`}
+            </span>
+            <h1 className="text-5xl md:text-6xl font-black tracking-tighter leading-none">
+               Bem-vindo, <br/>{user.name.split(' ')[0]}
+            </h1>
+            <p className="text-lg md:text-xl font-medium text-white/70 max-w-xl leading-relaxed">
+               {isBoard ? 'Gestão completa da associação ativa. Todas as decisões passam pela Mesa Diretora.' : 
+                isTech ? 'Ambiente de configuração estrutural. Você está autorizado a realizar ajustes técnicos.' :
+                'Sua área exclusiva de associado. Participe ativamente das decisões da nossa comunidade.'}
+            </p>
+         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {(isFounder || isBoard) && (
-          <div className="bg-white p-8 rounded-[32px] border border-slate-200 shadow-sm hover:shadow-xl transition-all group">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="font-black text-slate-400 uppercase tracking-widest text-[10px]">Novas Admissões</h3>
-              <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
-                <i className="fa-solid fa-user-clock text-xl"></i>
-              </div>
-            </div>
-            <p className="text-5xl font-black text-slate-800">{pendingUsersCount}</p>
-          </div>
-        )}
-
-        {(isFounder || isBoard || !isTechSupport) && (
-          <div className="bg-white p-8 rounded-[32px] border border-slate-200 shadow-sm hover:shadow-xl transition-all group">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="font-black text-slate-400 uppercase tracking-widest text-[10px]">Membros Registrados</h3>
-              <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
-                <i className="fa-solid fa-users text-xl"></i>
-              </div>
-            </div>
-            <p className="text-5xl font-black text-slate-800">{approvedUsersCount}</p>
-          </div>
-        )}
-
-        <div className="bg-white p-8 rounded-[32px] border border-slate-200 shadow-sm hover:shadow-xl transition-all group">
-          <div className="flex justify-between items-center mb-6">
-            <h3 className="font-black text-slate-400 uppercase tracking-widest text-[10px]">Enquetes Ativas</h3>
-            <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
-              <i className="fa-solid fa-check-to-slot text-xl"></i>
-            </div>
-          </div>
-          <p className="text-5xl font-black text-slate-800">{activePollsCount}</p>
-        </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+         {isBoard && (
+           <div className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm hover:shadow-xl transition-all group">
+              <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Aguardando Admissão</h3>
+              <p className="text-5xl font-black text-slate-800 group-hover:text-blue-600 transition-colors">{pendingUsers}</p>
+           </div>
+         )}
+         <div className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm hover:shadow-xl transition-all group">
+            <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Membros na Unidade</h3>
+            <p className="text-5xl font-black text-slate-800 group-hover:text-emerald-600 transition-colors">{activeMembers}</p>
+         </div>
+         <div className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm hover:shadow-xl transition-all group">
+            <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Propostas Ativas</h3>
+            <p className="text-5xl font-black text-slate-800 group-hover:text-indigo-600 transition-colors">{polls.length}</p>
+         </div>
+         <div className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm hover:shadow-xl transition-all group">
+            <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Status Financeiro</h3>
+            <p className={`text-xl font-black px-4 py-2 rounded-2xl mt-4 inline-block ${user.paymentStatus === 'UP_TO_DATE' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
+               {user.paymentStatus === 'UP_TO_DATE' ? 'REGULARIZADO' : 'PENDÊNCIA'}
+            </p>
+         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white p-8 rounded-[32px] border border-slate-200 shadow-sm">
-          <h3 className="font-black text-xl mb-8 flex items-center gap-3 text-slate-800">
-            <i className="fa-solid fa-bullhorn text-blue-600"></i> Mural de Notificações
-          </h3>
-          <div className="space-y-4">
-            <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 group cursor-pointer hover:bg-white hover:border-blue-200 hover:shadow-lg transition-all">
-              <div className="flex justify-between items-center mb-2">
-                <p className="font-black text-slate-800">Recesso de Fim de Ano</p>
-                <span className="text-[9px] bg-blue-600 text-white px-2 py-0.5 rounded-full font-black">AVISO</span>
-              </div>
-              <p className="text-sm text-slate-500 font-medium">As atividades presenciais estarão suspensas de 20/12 a 05/01.</p>
+         <div className="bg-white p-10 rounded-[45px] border border-slate-200 shadow-sm">
+            <div className="flex justify-between items-center mb-10">
+               <h3 className="text-2xl font-black text-slate-800 flex items-center gap-4">
+                  <i className="fa-solid fa-comment-dots text-blue-600"></i> Mensagens Privadas
+               </h3>
+               <button className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-600 hover:bg-blue-600 hover:text-white transition-all">
+                  <i className="fa-solid fa-paper-plane"></i>
+               </button>
             </div>
-            <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100">
-              <p className="font-black text-slate-800 mb-1">Taxas de Manutenção</p>
-              <p className="text-sm text-slate-500 font-medium">Atualizamos os valores da contribuição para 2024.</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white p-8 rounded-[32px] border border-slate-200 shadow-sm flex flex-col">
-          <h3 className="font-black text-xl mb-8 flex items-center gap-3 text-slate-800">
-            <i className="fa-solid fa-shield-halved text-emerald-600"></i> Minha Identidade
-          </h3>
-          <div className="flex-1 space-y-4">
-            <div className="flex items-center justify-between p-6 rounded-[24px] bg-slate-50 border border-slate-100">
-               <div className="flex items-center gap-4">
-                  <div className={`w-3 h-3 rounded-full ${user.status === UserStatus.APPROVED ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] animate-pulse' : 'bg-amber-500'}`}></div>
-                  <p className="font-black text-lg text-slate-800 uppercase tracking-tight">{user.status === UserStatus.APPROVED ? 'Autorizado' : 'Pendente'}</p>
+            <div className="p-10 text-center space-y-4 border-2 border-dashed border-slate-100 rounded-[35px]">
+               <div className="w-16 h-16 bg-slate-50 text-slate-300 rounded-full flex items-center justify-center mx-auto">
+                  <i className="fa-solid fa-envelope-open-text text-2xl"></i>
                </div>
-               <i className="fa-solid fa-id-card text-slate-200 text-3xl"></i>
+               <p className="text-slate-400 font-bold">Nenhuma conversa recente.</p>
+               <p className="text-[10px] text-slate-300 font-black uppercase tracking-widest">Apenas você e o destinatário podem ver o conteúdo das mensagens.</p>
             </div>
-            {!isTechSupport && (
-              <div className="flex items-center justify-between p-6 rounded-[24px] bg-slate-50 border border-slate-100">
-                 <div className="flex items-center gap-4">
-                    <div className={`w-3 h-3 rounded-full ${user.paymentStatus === 'UP_TO_DATE' ? 'bg-emerald-500' : 'bg-red-500'}`}></div>
-                    <p className="font-black text-lg text-slate-800 uppercase tracking-tight">{user.paymentStatus === 'UP_TO_DATE' ? 'Em Dia' : 'Em Atraso'}</p>
-                 </div>
-                 <i className="fa-solid fa-wallet text-slate-200 text-3xl"></i>
-              </div>
-            )}
+         </div>
+
+         <div className="bg-slate-900 p-10 rounded-[45px] text-white shadow-xl flex flex-col justify-between">
+            <div>
+               <h3 className="text-2xl font-black flex items-center gap-4 mb-2">
+                  <i className="fa-solid fa-bullhorn text-amber-400"></i> Quadro de Avisos
+               </h3>
+               <p className="text-slate-500 font-bold mb-8">Informações diretas da Mesa Diretora.</p>
+               
+               <div className="space-y-4">
+                  <div className="p-6 bg-white/5 border border-white/10 rounded-3xl hover:bg-white/10 transition-all cursor-pointer">
+                     <p className="font-black text-lg mb-1">Assembleia Extraordinária</p>
+                     <p className="text-sm text-slate-400">Pauta: Orçamento para o próximo semestre. 15/10 às 19h.</p>
+                  </div>
+               </div>
+            </div>
+            
             {isFounder && (
-              <div className="p-6 rounded-[24px] bg-orange-50 border border-orange-200">
-                <p className="text-xs font-black text-orange-600 uppercase mb-2">Nota do Fundador</p>
-                <p className="text-sm text-orange-800 font-bold italic leading-relaxed">As conversas privadas não são visíveis nesta interface para garantir a privacidade absoluta dos associados.</p>
+              <div className="mt-10 p-6 bg-orange-600/20 border border-orange-600/30 rounded-3xl">
+                 <p className="text-xs font-black text-orange-400 uppercase mb-2">Acesso Plataforma (Founder)</p>
+                 <p className="text-[10px] text-white/60 font-medium italic">Como fundador, você visualiza esta associação em modo de manutenção estrutural.</p>
               </div>
             )}
-          </div>
-        </div>
+         </div>
       </div>
     </div>
   );
