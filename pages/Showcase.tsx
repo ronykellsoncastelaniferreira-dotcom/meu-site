@@ -13,11 +13,18 @@ const ShowcasePage: React.FC<ShowcaseProps> = ({ currentUser, showcaseItems, onU
   const [isEditing, setIsEditing] = useState<string | null>(null);
   
   // Form fields
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    name: string;
+    description: string;
+    value: number;
+    observations: string;
+    images: string[];
+  }>({
     name: '',
     description: '',
     value: 0,
-    observations: ''
+    observations: '',
+    images: []
   });
 
   const isBoard = currentUser.role === UserRole.FOUNDER || currentUser.role === UserRole.BOARD;
@@ -35,15 +42,44 @@ const ShowcasePage: React.FC<ShowcaseProps> = ({ currentUser, showcaseItems, onU
         ...formData,
         status: ShowcaseItemStatus.PENDING,
         suggestedBy: currentUser.id,
-        suggestedByName: currentUser.name
+        suggestedByName: currentUser.name,
+        associationId: currentUser.associationId
       };
       onUpdateShowcase([...showcaseItems, newItem]);
     }
     resetForm();
   };
 
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+
+    const availableSlots = 3 - formData.images.length;
+    const filesToProcess = Array.from(files).slice(0, availableSlots);
+
+    // Fix: Explicitly type file as File to ensure it's recognized as a Blob for FileReader.readAsDataURL
+    filesToProcess.forEach((file: File) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        setFormData(prev => ({
+          ...prev,
+          images: [...prev.images, base64String].slice(0, 3)
+        }));
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const removeImage = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      images: prev.images.filter((_, i) => i !== index)
+    }));
+  };
+
   const resetForm = () => {
-    setFormData({ name: '', description: '', value: 0, observations: '' });
+    setFormData({ name: '', description: '', value: 0, observations: '', images: [] });
     setShowModal(false);
     setIsEditing(null);
   };
@@ -66,7 +102,8 @@ const ShowcasePage: React.FC<ShowcaseProps> = ({ currentUser, showcaseItems, onU
       name: item.name,
       description: item.description,
       value: item.value,
-      observations: item.observations
+      observations: item.observations,
+      images: item.images || []
     });
     setIsEditing(item.id);
     setShowModal(true);
@@ -102,6 +139,15 @@ const ShowcasePage: React.FC<ShowcaseProps> = ({ currentUser, showcaseItems, onU
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {pendingItems.map(item => (
               <div key={item.id} className="bg-white border border-amber-100 rounded-2xl p-5 shadow-sm space-y-4">
+                <div className="h-32 bg-slate-100 rounded-xl overflow-hidden mb-2">
+                   {item.images && item.images.length > 0 ? (
+                      <img src={item.images[0]} className="w-full h-full object-cover" alt={item.name} />
+                   ) : (
+                      <div className="w-full h-full flex items-center justify-center text-slate-300">
+                         <i className="fa-solid fa-image text-3xl"></i>
+                      </div>
+                   )}
+                </div>
                 <div>
                   <h4 className="font-bold text-slate-800">{item.name}</h4>
                   <p className="text-xs font-bold text-blue-600 uppercase">Por: {item.suggestedByName}</p>
@@ -142,7 +188,11 @@ const ShowcasePage: React.FC<ShowcaseProps> = ({ currentUser, showcaseItems, onU
           publicItems.map(item => (
             <div key={item.id} className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all group">
               <div className="h-40 bg-slate-100 flex items-center justify-center text-slate-300 relative">
-                <i className="fa-solid fa-box-open text-6xl opacity-50"></i>
+                {item.images && item.images.length > 0 ? (
+                   <img src={item.images[0]} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt={item.name} />
+                ) : (
+                   <i className="fa-solid fa-box-open text-6xl opacity-50"></i>
+                )}
                 {isBoard && (
                    <div className="absolute top-4 right-4 flex gap-2">
                       <button onClick={() => handleEdit(item)} className="w-8 h-8 bg-white/90 hover:bg-white text-slate-600 rounded-full shadow-sm flex items-center justify-center backdrop-blur">
@@ -228,6 +278,40 @@ const ShowcasePage: React.FC<ShowcaseProps> = ({ currentUser, showcaseItems, onU
                   </div>
                 </div>
               </div>
+              
+              {/* New Image Upload Field */}
+              <div className="space-y-2">
+                <label className="text-sm font-black text-slate-500 uppercase tracking-widest">Fotos (Máx. 3)</label>
+                <div className="flex items-center gap-4">
+                  <label className="cursor-pointer inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-3 rounded-2xl font-bold transition-all border border-slate-200 active:scale-95">
+                    <i className="fa-solid fa-camera text-lg"></i>
+                    <span className="text-sm">Adicionar fotos</span>
+                    <input 
+                      type="file" 
+                      multiple 
+                      accept="image/*" 
+                      className="hidden" 
+                      onChange={handleImageChange}
+                      disabled={formData.images.length >= 3}
+                    />
+                  </label>
+                  <div className="flex gap-2">
+                    {formData.images.map((img, idx) => (
+                      <div key={idx} className="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+                        <img src={img} className="w-full h-full object-cover" alt={`Preview ${idx}`} />
+                        <button 
+                          type="button" 
+                          onClick={() => removeImage(idx)}
+                          className="absolute top-0 right-0 bg-red-500 text-white w-4 h-4 flex items-center justify-center rounded-bl-lg hover:bg-red-600 transition-colors"
+                        >
+                          <i className="fa-solid fa-xmark text-[8px]"></i>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
               <div className="space-y-2">
                 <label className="text-sm font-black text-slate-500 uppercase tracking-widest">Observações (Interno)</label>
                 <input 

@@ -78,6 +78,7 @@ export interface ShowcaseItem {
   suggestedBy: string;
   suggestedByName: string;
   associationId: string;
+  images?: string[]; // Up to 3 base64 images
 }
 
 export interface AssociationConfig {
