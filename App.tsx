@@ -16,6 +16,7 @@ import FinancePage from './pages/Finance';
 import SettingsPage from './pages/Settings';
 import RegisterPage from './pages/Register';
 import ShowcasePage from './pages/Showcase';
+import AssistantPage from './pages/Assistant';
 
 const App: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
@@ -63,6 +64,10 @@ const App: React.FC = () => {
   const filteredPolls = isFounder ? polls : polls.filter(p => p.associationId === currentUser?.associationId);
   const filteredShowcase = isFounder ? showcase : showcase.filter(s => s.associationId === currentUser?.associationId);
   const currentAssoc = associations.find(a => a.id === currentUser?.associationId);
+  
+  // Get Statute Content (Mocking or retrieving from persistent store if implemented)
+  // For this version, we'll assume a generic statute exists in constants or can be fetched
+  const currentStatute = "Estatuto Social da Associação GPA Pro. Focado em gestão eficiente e transparência.";
 
   // Preview Logic
   const effectiveRole = (isFounder && previewRole) ? previewRole : (currentUser?.role || UserRole.MEMBER);
@@ -99,6 +104,7 @@ const App: React.FC = () => {
               <main className="flex-1 content-area p-4 md:p-6 lg:p-8">
                 <Routes>
                   <Route path="/" element={<Dashboard user={effectiveUser} users={filteredUsers} polls={filteredPolls} />} />
+                  <Route path="/assistente" element={<AssistantPage currentUser={effectiveUser} assocName={currentAssoc?.name || 'GPA Pro'} statute={currentStatute} />} />
                   <Route path="/vitrine" element={<ShowcasePage currentUser={effectiveUser} showcaseItems={filteredShowcase} onUpdateShowcase={handleUpdateShowcase} />} />
                   <Route path="/usuarios" element={<UserManagement currentUser={effectiveUser} users={filteredUsers} invitations={invitations} onUpdateUsers={handleUpdateUsers} onUpdateInvitations={handleUpdateInvitations} />} />
                   <Route path="/financeiro" element={<FinancePage currentUser={effectiveUser} users={filteredUsers} />} />

@@ -41,6 +41,14 @@ export interface Invitation {
   invitedBy: string;
 }
 
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'model';
+  text: string;
+  timestamp: string;
+  sources?: { title: string; uri: string }[];
+}
+
 export interface PrivateMessage {
   id: string;
   senderId: string;
