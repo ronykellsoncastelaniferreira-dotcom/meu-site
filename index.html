@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-font-size="SMALL">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,12 +8,23 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-      .content-area {
-        padding-bottom: 60px; /* altura do menu, evita que ele cubra o conteúdo */
-        overflow-y: auto;     /* permite rolagem vertical */
-        max-height: calc(100vh - 64px); /* altura máxima do conteúdo visível (100vh - navbar) */
+      /* Lógica de Acessibilidade - Escala de Fontes */
+      :root[data-font-size="SMALL"] { font-size: 14px; }
+      :root[data-font-size="MEDIUM"] { font-size: 17px; }
+      :root[data-font-size="LARGE"] { font-size: 20px; }
+
+      @media (min-width: 768px) {
+        :root[data-font-size="SMALL"] { font-size: 16px; }
+        :root[data-font-size="MEDIUM"] { font-size: 19px; }
+        :root[data-font-size="LARGE"] { font-size: 22px; }
       }
-      /* Custom scrollbar for better aesthetics */
+
+      .content-area {
+        padding-bottom: 60px;
+        overflow-y: auto;
+        max-height: calc(100vh - 64px);
+      }
+      
       ::-webkit-scrollbar {
         width: 6px;
       }
@@ -26,6 +37,11 @@
       }
       ::-webkit-scrollbar-thumb:hover {
         background: #94a3b8;
+      }
+
+      /* Suavizar transição de tamanho */
+      html {
+        transition: font-size 0.2s ease-in-out;
       }
     </style>
 <script type="importmap">

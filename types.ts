@@ -13,6 +13,8 @@ export enum UserStatus {
   INVITED = 'INVITED'
 }
 
+export type FontSizePreference = 'SMALL' | 'MEDIUM' | 'LARGE';
+
 export interface User {
   id: string;
   name: string;
@@ -22,9 +24,10 @@ export interface User {
   status: UserStatus;
   joinedAt: string;
   paymentStatus: 'UP_TO_DATE' | 'OVERDUE';
-  associationId: string; // Multi-association isolation
-  isPrimary?: boolean;   // The buyer/owner of the association
-  isTechAuthorized?: boolean; // Specific for Tech Support role
+  associationId: string;
+  isPrimary?: boolean;
+  isTechAuthorized?: boolean;
+  fontSizePreference?: FontSizePreference; // Preferência de acessibilidade
 }
 
 export interface Association {
@@ -86,7 +89,7 @@ export interface ShowcaseItem {
   suggestedBy: string;
   suggestedByName: string;
   associationId: string;
-  images?: string[]; // Up to 3 base64 images
+  images?: string[];
 }
 
 export interface AssociationConfig {

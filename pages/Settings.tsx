@@ -1,14 +1,16 @@
 
 import React, { useState } from 'react';
-import { User, UserRole, AssociationConfig } from '../types';
+import { User, UserRole, AssociationConfig, FontSizePreference } from '../types';
 
 interface SettingsProps {
   currentUser: User;
+  users: User[];
   config: AssociationConfig;
   onUpdateConfig: (config: AssociationConfig) => void;
+  onUpdateUsers: (users: User[]) => void;
 }
 
-const SettingsPage: React.FC<SettingsProps> = ({ currentUser, config, onUpdateConfig }) => {
+const SettingsPage: React.FC<SettingsProps> = ({ currentUser, users, config, onUpdateConfig, onUpdateUsers }) => {
   const [name, setName] = useState(config.name);
   const [success, setSuccess] = useState(false);
   const [theme, setTheme] = useState('Azul Profissional');
@@ -19,6 +21,18 @@ const SettingsPage: React.FC<SettingsProps> = ({ currentUser, config, onUpdateCo
 
   const handleSaveName = () => {
     onUpdateConfig({ ...config, name });
+    showSuccess();
+  };
+
+  const handleFontSizeChange = (size: FontSizePreference) => {
+    const updatedUsers = users.map(u => 
+      u.id === currentUser.id ? { ...u, fontSizePreference: size } : u
+    );
+    onUpdateUsers(updatedUsers);
+    showSuccess();
+  };
+
+  const showSuccess = () => {
     setSuccess(true);
     setTimeout(() => setSuccess(false), 3000);
   };
@@ -37,6 +51,43 @@ const SettingsPage: React.FC<SettingsProps> = ({ currentUser, config, onUpdateCo
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
+          
+          {/* Sessão de Acessibilidade - Todos os usuários */}
+          <section className="bg-white p-10 rounded-[40px] border border-slate-200 shadow-sm space-y-8">
+            <h3 className="font-black text-2xl text-slate-800 flex items-center gap-3">
+              <i className="fa-solid fa-universal-access text-blue-600"></i> Acessibilidade Visual
+            </h3>
+            
+            <div className="space-y-6">
+              <div className="space-y-4">
+                <label className="block text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Tamanho do Texto no App</label>
+                <div className="grid grid-cols-3 gap-4">
+                  {(['SMALL', 'MEDIUM', 'LARGE'] as FontSizePreference[]).map((size) => (
+                    <button
+                      key={size}
+                      onClick={() => handleFontSizeChange(size)}
+                      className={`py-6 rounded-[25px] border-2 font-black transition-all flex flex-col items-center gap-2 ${
+                        (currentUser.fontSizePreference || 'SMALL') === size
+                          ? 'border-blue-600 bg-blue-50 text-blue-600 shadow-md'
+                          : 'border-slate-100 bg-slate-50 text-slate-400 hover:border-slate-200 hover:text-slate-600'
+                      }`}
+                    >
+                      <span className={size === 'SMALL' ? 'text-xs' : size === 'MEDIUM' ? 'text-base' : 'text-xl'}>
+                        Aa
+                      </span>
+                      <span className="text-[10px] uppercase tracking-widest">
+                        {size === 'SMALL' ? 'Pequena' : size === 'MEDIUM' ? 'Média' : 'Grande'}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-400 font-medium italic mt-2">
+                  * Esta configuração altera a escala de todos os textos, menus e mensagens do aplicativo.
+                </p>
+              </div>
+            </div>
+          </section>
+
           {/* Sessão da Associação - Board Only */}
           <section className="bg-white p-10 rounded-[40px] border border-slate-200 shadow-sm space-y-8">
             <h3 className="font-black text-2xl text-slate-800 flex items-center gap-3">
@@ -63,11 +114,6 @@ const SettingsPage: React.FC<SettingsProps> = ({ currentUser, config, onUpdateCo
                   )}
                 </div>
               </div>
-              {!isBoard && (
-                <div className="bg-amber-50 p-4 rounded-2xl flex items-center gap-3 text-amber-700 font-bold text-sm border border-amber-100">
-                  <i className="fa-solid fa-lock text-lg"></i> Edição restrita à Mesa Diretora.
-                </div>
-              )}
             </div>
           </section>
 
@@ -102,13 +148,6 @@ const SettingsPage: React.FC<SettingsProps> = ({ currentUser, config, onUpdateCo
                   </button>
                 </div>
               </div>
-
-              <div className="p-8 bg-black/40 rounded-[30px] border border-white/5 font-mono text-sm leading-relaxed text-emerald-400/80">
-                <p className="text-white/40 mb-2">// Configuração de deploiamento sem código</p>
-                <p>SERVICE_WORKER_STATUS: <span className="text-emerald-400">ACTIVE</span></p>
-                <p>OFFLINE_MODE: <span className="text-emerald-400">ENABLED</span></p>
-                <p>PRIMARY_PRIMARY_SHADE: <span className="text-emerald-400">#2563EB</span></p>
-              </div>
             </section>
           )}
         </div>
@@ -120,27 +159,8 @@ const SettingsPage: React.FC<SettingsProps> = ({ currentUser, config, onUpdateCo
                 <p className="text-3xl font-black text-slate-800">GPA Pro <span className="text-blue-600 text-sm">v3.2</span></p>
              </div>
              
-             <div className="space-y-6">
-                <div className="flex items-center gap-4">
-                   <div className="w-3 h-3 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
-                   <div>
-                      <p className="font-black text-slate-800 uppercase text-xs tracking-tighter">Status Global</p>
-                      <p className="text-emerald-600 font-bold text-sm">Núcleo Operacional</p>
-                   </div>
-                </div>
-                <div className="flex items-center gap-4">
-                   <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-500">
-                      <i className="fa-solid fa-microchip"></i>
-                   </div>
-                   <div>
-                      <p className="font-black text-slate-800 uppercase text-xs tracking-tighter">Permissões de Câmera</p>
-                      <p className="text-slate-500 font-bold text-sm">Habilitado</p>
-                   </div>
-                </div>
-             </div>
-
-             <div className="pt-8 border-t border-slate-100">
-                <p className="text-xs text-slate-400 font-medium italic">As alterações de código são bloqueadas para segurança dos dados associativos. Apenas o Fundador (ronyf4628@gmail.com) possui chaves de desenvolvedor.</p>
+             <div className="pt-8 border-t border-slate-100 text-slate-400 text-xs font-medium italic">
+                Preferências de acessibilidade são vinculadas à sua conta e serão sincronizadas em qualquer dispositivo.
              </div>
           </div>
         </aside>

@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { User, UserRole, UserStatus, Association, Poll, ShowcaseItem, Invitation, PrivateMessage } from './types';
+import { User, UserRole, UserStatus, Association, Poll, ShowcaseItem, Invitation, PrivateMessage, FontSizePreference } from './types';
 import { getStore, saveUsers, saveAssociations, savePolls, saveShowcase, saveInvitations, saveMessages, saveCurrentUser } from './store';
 
 // Components
@@ -41,7 +41,25 @@ const App: React.FC = () => {
     setCurrentUser(store.currentUser);
   }, []);
 
-  const handleUpdateUsers = (newUsers: User[]) => { setUsers(newUsers); saveUsers(newUsers); };
+  // Efeito para aplicar acessibilidade (Tamanho da Fonte)
+  useEffect(() => {
+    const fontSize = currentUser?.fontSizePreference || 'SMALL';
+    document.documentElement.setAttribute('data-font-size', fontSize);
+  }, [currentUser]);
+
+  const handleUpdateUsers = (newUsers: User[]) => { 
+    setUsers(newUsers); 
+    saveUsers(newUsers);
+    // Se o usuário atual estiver na lista, atualiza ele também para refletir mudanças globais
+    if (currentUser) {
+      const updatedCurrent = newUsers.find(u => u.id === currentUser.id);
+      if (updatedCurrent) {
+        setCurrentUser(updatedCurrent);
+        saveCurrentUser(updatedCurrent);
+      }
+    }
+  };
+
   const handleUpdateAssociations = (newAssocs: Association[]) => { setAssociations(newAssocs); saveAssociations(newAssocs); };
   const handleUpdatePolls = (newPolls: Poll[]) => { setPolls(newPolls); savePolls(newPolls); };
   const handleUpdateShowcase = (newItems: ShowcaseItem[]) => { setShowcase(newItems); saveShowcase(newItems); };
@@ -66,7 +84,6 @@ const App: React.FC = () => {
   const filteredShowcase = isFounder ? showcase : showcase.filter(s => s.associationId === currentUser?.associationId);
   const currentAssoc = associations.find(a => a.id === currentUser?.associationId);
   
-  // Get Statute Content
   const currentStatute = "Estatuto Social da Associação GPA Pro. Focado em gestão eficiente e transparência.";
 
   // Preview Logic
@@ -109,7 +126,7 @@ const App: React.FC = () => {
                   <Route path="/vitrine" element={<ShowcasePage currentUser={effectiveUser} showcaseItems={filteredShowcase} onUpdateShowcase={handleUpdateShowcase} />} />
                   <Route path="/usuarios" element={<UserManagement currentUser={effectiveUser} users={filteredUsers} invitations={invitations} onUpdateUsers={handleUpdateUsers} onUpdateInvitations={handleUpdateInvitations} />} />
                   <Route path="/financeiro" element={<FinancePage currentUser={effectiveUser} users={filteredUsers} />} />
-                  <Route path="/configuracoes" element={<SettingsPage currentUser={effectiveUser} config={{name: currentAssoc?.name || '', statute: ''}} onUpdateConfig={() => {}} />} />
+                  <Route path="/configuracoes" element={<SettingsPage currentUser={currentUser} users={users} config={{name: currentAssoc?.name || '', statute: ''}} onUpdateConfig={() => {}} onUpdateUsers={handleUpdateUsers} />} />
                   <Route path="*" element={<Navigate to="/" />} />
                 </Routes>
               </main>
