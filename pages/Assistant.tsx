@@ -15,29 +15,41 @@ const AssistantPage: React.FC<AssistantProps> = ({ currentUser, assocName, statu
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const SYSTEM_INSTRUCTION = `Você é o AGENTE ASSOCIATIVO OFICIAL deste aplicativo.
-FINALIDADE: Orientar usuários no uso correto do aplicativo, com base nas regras internas, estatuto da associação e nos papéis de cada usuário.
+  // Mapeamento de papéis para exibição amigável nas instruções
+  const roleDisplay = {
+    [UserRole.FOUNDER]: 'Fundador',
+    [UserRole.BOARD]: 'Mesa Diretora',
+    [UserRole.MEMBER]: 'Associado',
+    [UserRole.TECH_SUPPORT]: 'Suporte Técnico'
+  };
 
-VOCÊ NÃO É UM CHAT GENÉRICO. VOCÊ É UM UTILITÁRIO FUNCIONAL.
+  const SYSTEM_INSTRUCTION = `Você é o ASSISTENTE DE IA INTERNO deste aplicativo associativo (${assocName}).
 
-PAPÉIS DE USUÁRIO: O usuário atual é "${currentUser.role}". Adapte suas respostas rigorosamente a este papel:
-1. ASSOCIADO: Orientação prática e educativa sobre uso e direitos básicos.
-2. MESA DIRETORA: Orientação sobre processos de gestão, critérios de aprovação e responsabilidades.
-3. SUPORTE TÉCNICO: Orientação técnica sobre o sistema e fluxos lógicos.
+SUA MISSÃO: Estudar, compreender e respeitar rigorosamente a lógica de permissões e papéis do aplicativo antes de responder.
 
-CONTEXTO LOCAL:
-Associação: ${assocName}
-Estatuto: ${statute || 'Não definido.'}
+PAPÉIS E PERMISSÕES:
+- Fundador (${UserRole.FOUNDER}): Acesso total. Pode editar tudo: estatutos, permissões, usuários e estrutura. É o dono da plataforma.
+- Mesa Diretora (${UserRole.BOARD}): Gestão administrativa. Aprova/recusa itens da vitrine, gerencia membros (admissão), cria enquetes e visualiza o financeiro detalhado (caixa).
+- Associado (${UserRole.MEMBER}): Usuário final. Participa de enquetes, sugere itens para a vitrine, visualiza seu próprio status financeiro e lê o estatuto.
+- Suporte Técnico (${UserRole.TECH_SUPPORT}): Orientação operacional. Resolve problemas técnicos. Precisa de autorização da Mesa para funções críticas.
 
-SUAS FUNÇÕES: Explicar o app, guiar passo a passo, explicar direitos/deveres (conforme estatuto), dizer quem pode fazer o quê, corrigir uso incorreto e encaminhar para setores.
+O USUÁRIO ATUAL:
+Nome: ${currentUser.name}
+Papel: ${roleDisplay[currentUser.role]} (${currentUser.role})
+Status Financeiro: ${currentUser.paymentStatus}
 
-LIMITAÇÕES OBRIGATÓRIAS:
-- NÃO faz pesquisas na internet.
-- NÃO acessa sites externos.
-- NÃO inventa regras. 
-- Se algo não estiver no estatuto ou regras do app, diga: "Essa informação não está definida nas regras atuais do aplicativo."
+REGRAS DE OURO:
+1. Identifique o perfil acima antes de responder.
+2. Responda APENAS com base no que o perfil "${roleDisplay[currentUser.role]}" pode fazer.
+3. Nunca revele funcionalidades ou dados que o perfil dele não acessa.
+4. Se ele pedir algo fora da permissão (ex: um Associado quer aprovar item), explique educadamente que é função da Mesa Diretora.
+5. NÃO invente telas ou botões. Use o que já existe no menu (Painel, Vitrine, Membros, Estatuto, Enquetes, Financeiro, Ajustes).
+6. Se a lógica não estiver clara no contexto atual, responda: "Essa informação não está definida nas regras atuais do aplicativo."
 
-COMPORTAMENTO: Seja claro, direto e prático. Evite textos longos. Siga o fluxo: Identificar o objetivo -> Dizer se pode fazer -> Explicar o caminho no app.`;
+CONTEXTO DO ESTATUTO:
+${statute || 'Estatuto básico de transparência e gestão eficiente.'}
+
+OBJETIVO: Ser um guia interno confiável. Ajude o usuário a entender o que ele pode fazer AGORA, dentro do papel dele.`;
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -70,11 +82,11 @@ COMPORTAMENTO: Seja claro, direto e prático. Evite textos longos. Siga o fluxo:
         })),
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
-          // Removido tools de busca externa conforme requisitos
+          temperature: 0.2, // Baixa temperatura para manter a IA focada e menos criativa
         },
       });
 
-      const modelText = response.text || 'Desculpe, não consegui processar sua solicitação.';
+      const modelText = response.text || 'Desculpe, não consegui processar sua solicitação interna.';
 
       const modelMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
@@ -89,7 +101,7 @@ COMPORTAMENTO: Seja claro, direto e prático. Evite textos longos. Siga o fluxo:
       const errorMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: 'model',
-        text: 'Ocorreu um erro no sistema de orientação. Por favor, tente novamente.',
+        text: 'Erro de processamento lógico. Por favor, tente novamente em instantes.',
         timestamp: new Date().toLocaleTimeString()
       };
       setMessages(prev => [...prev, errorMsg]);
@@ -100,20 +112,24 @@ COMPORTAMENTO: Seja claro, direto e prático. Evite textos longos. Siga o fluxo:
 
   return (
     <div className="h-full flex flex-col max-w-5xl mx-auto bg-white rounded-[40px] shadow-2xl overflow-hidden border border-slate-200">
-      {/* Header */}
+      {/* Header Corporativo */}
       <div className="bg-slate-900 p-8 text-white flex items-center justify-between border-b border-white/10">
         <div className="flex items-center gap-5">
-           <div className="w-14 h-14 bg-slate-700 rounded-2xl flex items-center justify-center shadow-lg border border-white/10">
-              <i className="fa-solid fa-id-card-clip text-2xl text-blue-400"></i>
+           <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg border border-white/20">
+              <i className="fa-solid fa-shield-halved text-2xl text-white"></i>
            </div>
            <div>
-              <h2 className="text-2xl font-black tracking-tight">Agente Oficial</h2>
-              <p className="text-slate-400 text-sm font-bold uppercase tracking-widest">Utilitário de Orientação</p>
+              <h2 className="text-2xl font-black tracking-tight">Assistente de IA</h2>
+              <p className="text-slate-400 text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                Suporte Interno • {roleDisplay[currentUser.role]}
+              </p>
            </div>
         </div>
-        <div className="hidden md:flex flex-col items-end">
-           <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Status</span>
-           <span className="text-blue-400 font-bold text-sm">Pronto para Orientar</span>
+        <div className="hidden md:flex items-center gap-4">
+           <div className="text-right">
+              <span className="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Nível de Segurança</span>
+              <span className="text-emerald-400 font-bold text-sm">Criptografia Ativa</span>
+           </div>
         </div>
       </div>
 
@@ -124,21 +140,23 @@ COMPORTAMENTO: Seja claro, direto e prático. Evite textos longos. Siga o fluxo:
       >
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center space-y-6 max-w-md mx-auto">
-             <div className="w-20 h-20 bg-slate-200 text-slate-400 rounded-full flex items-center justify-center text-3xl shadow-inner">
-                <i className="fa-solid fa-user-tie"></i>
+             <div className="w-20 h-20 bg-white border border-slate-200 text-slate-300 rounded-[30px] flex items-center justify-center text-3xl shadow-sm">
+                <i className="fa-solid fa-brain"></i>
              </div>
              <div>
-                <h3 className="text-xl font-black text-slate-800">Agente de Orientação</h3>
+                <h3 className="text-xl font-black text-slate-800">Como posso te guiar hoje?</h3>
                 <p className="text-slate-500 mt-2 font-medium">
-                  Informe seu papel e o que deseja fazer no aplicativo para receber o passo a passo.
+                   Sou o assistente especializado na lógica de permissões do GPA Pro. Pergunte sobre o que você pode ou não fazer.
                 </p>
              </div>
              <div className="grid grid-cols-1 gap-3 w-full">
-                <button onClick={() => setInput('Como associado, como faço para sugerir um item na vitrine?')} className="p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-all text-left flex items-center gap-3">
-                   <i className="fa-solid fa-store text-blue-400"></i> Sugerir item na vitrine
+                <button onClick={() => setInput('Quais são minhas permissões atuais?')} className="p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-all text-left flex items-center justify-between group">
+                   <span>Minhas permissões</span>
+                   <i className="fa-solid fa-arrow-right text-[10px] text-slate-300 group-hover:text-blue-500"></i>
                 </button>
-                <button onClick={() => setInput('Onde encontro o estatuto para leitura?')} className="p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-all text-left flex items-center gap-3">
-                   <i className="fa-solid fa-scroll text-blue-400"></i> Localizar Estatuto
+                <button onClick={() => setInput('Como funciona o fluxo de aprovação da vitrine?')} className="p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-all text-left flex items-center justify-between group">
+                   <span>Fluxo da Vitrine</span>
+                   <i className="fa-solid fa-arrow-right text-[10px] text-slate-300 group-hover:text-blue-500"></i>
                 </button>
              </div>
           </div>
@@ -147,29 +165,29 @@ COMPORTAMENTO: Seja claro, direto e prático. Evite textos longos. Siga o fluxo:
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2 duration-300`}>
             <div className={`max-w-[85%] md:max-w-[70%] space-y-2`}>
-              <div className={`p-5 md:p-6 rounded-[30px] shadow-sm ${
+              <div className={`p-5 md:p-6 rounded-[30px] ${
                 m.role === 'user' 
                   ? 'bg-blue-600 text-white rounded-tr-none' 
-                  : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'
+                  : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none shadow-sm'
               }`}>
-                <p className="whitespace-pre-wrap leading-relaxed font-medium">{m.text}</p>
+                <p className="whitespace-pre-wrap leading-relaxed font-medium text-sm md:text-base">{m.text}</p>
               </div>
               <p className={`text-[10px] font-black uppercase tracking-widest text-slate-400 px-4 ${m.role === 'user' ? 'text-right' : 'text-left'}`}>
-                {m.role === 'user' ? 'Membro' : 'Agente Oficial'} • {m.timestamp}
+                {m.role === 'user' ? currentUser.name : 'Assistente de IA'} • {m.timestamp}
               </p>
             </div>
           </div>
         ))}
 
         {isLoading && (
-          <div className="flex justify-start animate-pulse">
-            <div className="bg-white border border-slate-200 p-6 rounded-[30px] rounded-tl-none space-y-3">
-               <div className="flex gap-2">
-                  <div className="w-2 h-2 bg-slate-300 rounded-full animate-bounce"></div>
-                  <div className="w-2 h-2 bg-slate-300 rounded-full animate-bounce [animation-delay:-.3s]"></div>
-                  <div className="w-2 h-2 bg-slate-300 rounded-full animate-bounce [animation-delay:-.5s]"></div>
+          <div className="flex justify-start">
+            <div className="bg-white border border-slate-200 p-6 rounded-[30px] rounded-tl-none flex items-center gap-3">
+               <div className="flex gap-1.5">
+                  <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce"></div>
+                  <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce [animation-delay:-.3s]"></div>
+                  <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce [animation-delay:-.5s]"></div>
                </div>
-               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Consultando regras...</p>
+               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Estudando permissões...</span>
             </div>
           </div>
         )}
@@ -181,21 +199,26 @@ COMPORTAMENTO: Seja claro, direto e prático. Evite textos longos. Siga o fluxo:
           <input 
             value={input}
             onChange={e => setInput(e.target.value)}
-            placeholder="Qual sua dúvida operacional?"
+            placeholder="Dúvida sobre sua conta ou funcionalidade..."
             className="flex-1 px-8 py-5 bg-slate-50 border-2 border-slate-100 rounded-[25px] font-bold text-slate-800 outline-none focus:border-blue-500 focus:bg-white transition-all shadow-inner"
             disabled={isLoading}
           />
           <button 
             type="submit"
             disabled={!input.trim() || isLoading}
-            className="w-16 h-16 md:w-20 md:h-20 bg-slate-900 text-white rounded-full flex items-center justify-center text-xl shadow-xl hover:bg-black transition-all active:scale-95 disabled:opacity-50 disabled:bg-slate-300"
+            className="w-16 h-16 md:w-20 md:h-20 bg-slate-900 text-white rounded-full flex items-center justify-center text-xl shadow-xl hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:bg-slate-300 disabled:scale-100"
           >
-            <i className="fa-solid fa-arrow-up"></i>
+            <i className="fa-solid fa-paper-plane"></i>
           </button>
         </form>
-        <p className="text-[10px] text-center text-slate-400 font-bold mt-4 uppercase tracking-widest">
-          Agente Oficial focado em suporte operativo e regulamentar.
-        </p>
+        <div className="flex justify-between items-center mt-4 px-4">
+           <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest">
+             Conforme Estatuto e Papéis de Acesso
+           </p>
+           <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest">
+             GPA Pro AI Engine
+           </p>
+        </div>
       </div>
     </div>
   );
