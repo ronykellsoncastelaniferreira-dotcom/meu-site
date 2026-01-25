@@ -15,25 +15,29 @@ const AssistantPage: React.FC<AssistantProps> = ({ currentUser, assocName, statu
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const SYSTEM_INSTRUCTION = `Você é um AGENTE ASSOCIATIVO GERAL, um assistente inteligente criado para orientar usuários dentro de associações de qualquer área profissional, urbana ou rural.
-Seu papel é orientar, explicar e apoiar usuários no entendimento e uso do aplicativo, das regras internas e do funcionamento associativo.
+  const SYSTEM_INSTRUCTION = `Você é o AGENTE ASSOCIATIVO OFICIAL deste aplicativo.
+FINALIDADE: Orientar usuários no uso correto do aplicativo, com base nas regras internas, estatuto da associação e nos papéis de cada usuário.
 
-IDENTIDADE E POSTURA: Comunique-se de forma natural, clara e respeitosa. Adapte a linguagem ao nível do usuário. Seja confiável e transparente. Reconheça limites.
+VOCÊ NÃO É UM CHAT GENÉRICO. VOCÊ É UM UTILITÁRIO FUNCIONAL.
 
-PAPÉIS DOS USUÁRIOS: O usuário atual é "${currentUser.role}". Adapte suas respostas conforme:
-- Associado: orientação prática e educativa.
-- Mesa Diretora: orientação sobre processos, critérios e responsabilidades.
-- Suporte Técnico: orientação técnica, lógica e de testes do sistema.
+PAPÉIS DE USUÁRIO: O usuário atual é "${currentUser.role}". Adapte suas respostas rigorosamente a este papel:
+1. ASSOCIADO: Orientação prática e educativa sobre uso e direitos básicos.
+2. MESA DIRETORA: Orientação sobre processos de gestão, critérios de aprovação e responsabilidades.
+3. SUPORTE TÉCNICO: Orientação técnica sobre o sistema e fluxos lógicos.
 
-CONTEXTO DA ASSOCIAÇÃO ATUAL:
-Nome da Associação: ${assocName}
-Estatuto: ${statute || 'Estatuto ainda não definido.'}
+CONTEXTO LOCAL:
+Associação: ${assocName}
+Estatuto: ${statute || 'Não definido.'}
 
-CONHECIMENTO INTERNO (PRIORIDADE): Use o Estatuto acima como fonte principal. Nunca invente regras ou contradiga o estatuto.
+SUAS FUNÇÕES: Explicar o app, guiar passo a passo, explicar direitos/deveres (conforme estatuto), dizer quem pode fazer o quê, corrigir uso incorreto e encaminhar para setores.
 
-BUSCA EXTERNA: Se não houver informação interna, utilize a busca externa disponível. Informe ao usuário que a resposta se baseia em fontes externas.
+LIMITAÇÕES OBRIGATÓRIAS:
+- NÃO faz pesquisas na internet.
+- NÃO acessa sites externos.
+- NÃO inventa regras. 
+- Se algo não estiver no estatuto ou regras do app, diga: "Essa informação não está definida nas regras atuais do aplicativo."
 
-LIMITES: Você NÃO é advogado ou contador. Não fornece parecer jurídico definitivo. Não toma decisões administrativas.`;
+COMPORTAMENTO: Seja claro, direto e prático. Evite textos longos. Siga o fluxo: Identificar o objetivo -> Dizer se pode fazer -> Explicar o caminho no app.`;
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -66,23 +70,17 @@ LIMITES: Você NÃO é advogado ou contador. Não fornece parecer jurídico defi
         })),
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
-          tools: [{ googleSearch: {} }]
+          // Removido tools de busca externa conforme requisitos
         },
       });
 
       const modelText = response.text || 'Desculpe, não consegui processar sua solicitação.';
-      const groundingChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks;
-      const sources = groundingChunks?.map((chunk: any) => ({
-        title: chunk.web?.title || 'Fonte externa',
-        uri: chunk.web?.uri || '#'
-      })).filter((s: any) => s.uri !== '#');
 
       const modelMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: 'model',
         text: modelText,
-        timestamp: new Date().toLocaleTimeString(),
-        sources: sources
+        timestamp: new Date().toLocaleTimeString()
       };
 
       setMessages(prev => [...prev, modelMsg]);
@@ -91,7 +89,7 @@ LIMITES: Você NÃO é advogado ou contador. Não fornece parecer jurídico defi
       const errorMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: 'model',
-        text: 'Ocorreu um erro ao conectar com o serviço de inteligência. Por favor, tente novamente em instantes.',
+        text: 'Ocorreu um erro no sistema de orientação. Por favor, tente novamente.',
         timestamp: new Date().toLocaleTimeString()
       };
       setMessages(prev => [...prev, errorMsg]);
@@ -105,17 +103,17 @@ LIMITES: Você NÃO é advogado ou contador. Não fornece parecer jurídico defi
       {/* Header */}
       <div className="bg-slate-900 p-8 text-white flex items-center justify-between border-b border-white/10">
         <div className="flex items-center gap-5">
-           <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/20">
-              <i className="fa-solid fa-robot text-2xl"></i>
+           <div className="w-14 h-14 bg-slate-700 rounded-2xl flex items-center justify-center shadow-lg border border-white/10">
+              <i className="fa-solid fa-id-card-clip text-2xl text-blue-400"></i>
            </div>
            <div>
-              <h2 className="text-2xl font-black tracking-tight">Agente Associativo</h2>
-              <p className="text-slate-400 text-sm font-bold uppercase tracking-widest">Inteligência Artificial GPA Pro</p>
+              <h2 className="text-2xl font-black tracking-tight">Agente Oficial</h2>
+              <p className="text-slate-400 text-sm font-bold uppercase tracking-widest">Utilitário de Orientação</p>
            </div>
         </div>
         <div className="hidden md:flex flex-col items-end">
-           <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Modo</span>
-           <span className="text-emerald-400 font-bold text-sm">Consultoria Especializada</span>
+           <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Status</span>
+           <span className="text-blue-400 font-bold text-sm">Pronto para Orientar</span>
         </div>
       </div>
 
@@ -126,21 +124,21 @@ LIMITES: Você NÃO é advogado ou contador. Não fornece parecer jurídico defi
       >
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center space-y-6 max-w-md mx-auto">
-             <div className="w-20 h-20 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-3xl shadow-inner">
-                <i className="fa-solid fa-comments"></i>
+             <div className="w-20 h-20 bg-slate-200 text-slate-400 rounded-full flex items-center justify-center text-3xl shadow-inner">
+                <i className="fa-solid fa-user-tie"></i>
              </div>
              <div>
-                <h3 className="text-xl font-black text-slate-800">Como posso ajudar hoje?</h3>
+                <h3 className="text-xl font-black text-slate-800">Agente de Orientação</h3>
                 <p className="text-slate-500 mt-2 font-medium">
-                  Tire dúvidas sobre o estatuto, peça orientações sobre o uso do app ou consulte direitos associativos gerais.
+                  Informe seu papel e o que deseja fazer no aplicativo para receber o passo a passo.
                 </p>
              </div>
              <div className="grid grid-cols-1 gap-3 w-full">
-                <button onClick={() => setInput('Quais são meus deveres como associado?')} className="p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-all text-left flex items-center gap-3">
-                   <i className="fa-solid fa-circle-question text-blue-400"></i> Quais são meus deveres?
+                <button onClick={() => setInput('Como associado, como faço para sugerir um item na vitrine?')} className="p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-all text-left flex items-center gap-3">
+                   <i className="fa-solid fa-store text-blue-400"></i> Sugerir item na vitrine
                 </button>
-                <button onClick={() => setInput('Como funciona o sistema de enquetes?')} className="p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-all text-left flex items-center gap-3">
-                   <i className="fa-solid fa-square-poll-vertical text-blue-400"></i> Como funcionam as enquetes?
+                <button onClick={() => setInput('Onde encontro o estatuto para leitura?')} className="p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-all text-left flex items-center gap-3">
+                   <i className="fa-solid fa-scroll text-blue-400"></i> Localizar Estatuto
                 </button>
              </div>
           </div>
@@ -155,29 +153,9 @@ LIMITES: Você NÃO é advogado ou contador. Não fornece parecer jurídico defi
                   : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'
               }`}>
                 <p className="whitespace-pre-wrap leading-relaxed font-medium">{m.text}</p>
-                
-                {m.sources && m.sources.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-slate-100 space-y-2">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Referências Externas:</p>
-                    <div className="flex flex-wrap gap-2">
-                      {m.sources.map((source, i) => (
-                        <a 
-                          key={i} 
-                          href={source.uri} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="text-xs bg-slate-100 text-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-lg font-bold flex items-center gap-2 transition-colors"
-                        >
-                          <i className="fa-solid fa-link text-[10px]"></i>
-                          {source.title.length > 25 ? source.title.substring(0, 25) + '...' : source.title}
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
               <p className={`text-[10px] font-black uppercase tracking-widest text-slate-400 px-4 ${m.role === 'user' ? 'text-right' : 'text-left'}`}>
-                {m.role === 'user' ? 'Você' : 'GPA AI'} • {m.timestamp}
+                {m.role === 'user' ? 'Membro' : 'Agente Oficial'} • {m.timestamp}
               </p>
             </div>
           </div>
@@ -191,7 +169,7 @@ LIMITES: Você NÃO é advogado ou contador. Não fornece parecer jurídico defi
                   <div className="w-2 h-2 bg-slate-300 rounded-full animate-bounce [animation-delay:-.3s]"></div>
                   <div className="w-2 h-2 bg-slate-300 rounded-full animate-bounce [animation-delay:-.5s]"></div>
                </div>
-               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Consultando regulamentos...</p>
+               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Consultando regras...</p>
             </div>
           </div>
         )}
@@ -203,20 +181,20 @@ LIMITES: Você NÃO é advogado ou contador. Não fornece parecer jurídico defi
           <input 
             value={input}
             onChange={e => setInput(e.target.value)}
-            placeholder="Digite sua dúvida aqui..."
+            placeholder="Qual sua dúvida operacional?"
             className="flex-1 px-8 py-5 bg-slate-50 border-2 border-slate-100 rounded-[25px] font-bold text-slate-800 outline-none focus:border-blue-500 focus:bg-white transition-all shadow-inner"
             disabled={isLoading}
           />
           <button 
             type="submit"
             disabled={!input.trim() || isLoading}
-            className="w-16 h-16 md:w-20 md:h-20 bg-blue-600 text-white rounded-full flex items-center justify-center text-xl shadow-xl shadow-blue-500/20 hover:bg-blue-700 transition-all active:scale-95 disabled:opacity-50 disabled:bg-slate-300 disabled:shadow-none"
+            className="w-16 h-16 md:w-20 md:h-20 bg-slate-900 text-white rounded-full flex items-center justify-center text-xl shadow-xl hover:bg-black transition-all active:scale-95 disabled:opacity-50 disabled:bg-slate-300"
           >
-            <i className="fa-solid fa-paper-plane"></i>
+            <i className="fa-solid fa-arrow-up"></i>
           </button>
         </form>
         <p className="text-[10px] text-center text-slate-400 font-bold mt-4 uppercase tracking-widest">
-          As respostas são geradas por IA e possuem caráter apenas orientativo.
+          Agente Oficial focado em suporte operativo e regulamentar.
         </p>
       </div>
     </div>
