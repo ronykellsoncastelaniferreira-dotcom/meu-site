@@ -41,16 +41,19 @@ const App: React.FC = () => {
     setCurrentUser(store.currentUser);
   }, []);
 
-  // Efeito para aplicar acessibilidade (Tamanho da Fonte)
+  // Hook de Acessibilidade: Sincroniza o DOM com a preferência do usuário
   useEffect(() => {
-    const fontSize = currentUser?.fontSizePreference || 'SMALL';
-    document.documentElement.setAttribute('data-font-size', fontSize);
-  }, [currentUser]);
+    const activeSize = currentUser?.fontSizePreference || 'SMALL';
+    document.documentElement.setAttribute('data-font-size', activeSize);
+    
+    // Log técnico para auditoria de acessibilidade
+    console.debug(`[Acessibilidade] Escala de fonte aplicada: ${activeSize}`);
+  }, [currentUser?.id, currentUser?.fontSizePreference]);
 
   const handleUpdateUsers = (newUsers: User[]) => { 
     setUsers(newUsers); 
     saveUsers(newUsers);
-    // Se o usuário atual estiver na lista, atualiza ele também para refletir mudanças globais
+    
     if (currentUser) {
       const updatedCurrent = newUsers.find(u => u.id === currentUser.id);
       if (updatedCurrent) {
@@ -75,9 +78,10 @@ const App: React.FC = () => {
     setCurrentUser(null);
     saveCurrentUser(null);
     setPreviewRole(null);
+    // Reseta para o padrão ao deslogar
+    document.documentElement.setAttribute('data-font-size', 'SMALL');
   };
 
-  // Isolation filtering
   const isFounder = currentUser?.role === UserRole.FOUNDER;
   const filteredUsers = isFounder ? users : users.filter(u => u.associationId === currentUser?.associationId);
   const filteredPolls = isFounder ? polls : polls.filter(p => p.associationId === currentUser?.associationId);
@@ -86,7 +90,6 @@ const App: React.FC = () => {
   
   const currentStatute = "Estatuto Social da Associação GPA Pro. Focado em gestão eficiente e transparência.";
 
-  // Preview Logic
   const effectiveRole = (isFounder && previewRole) ? previewRole : (currentUser?.role || UserRole.MEMBER);
   const effectiveUser = currentUser ? { ...currentUser, role: effectiveRole } : null;
 

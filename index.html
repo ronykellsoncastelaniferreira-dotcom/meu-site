@@ -8,15 +8,28 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-      /* Lógica de Acessibilidade - Escala de Fontes */
+      /* Lógica de Acessibilidade - Escala Proporcional de Fontes (REM Based) */
+      
+      /* Mobile First Scales */
       :root[data-font-size="SMALL"] { font-size: 14px; }
       :root[data-font-size="MEDIUM"] { font-size: 17px; }
       :root[data-font-size="LARGE"] { font-size: 20px; }
 
+      /* Desktop Scales */
       @media (min-width: 768px) {
         :root[data-font-size="SMALL"] { font-size: 16px; }
         :root[data-font-size="MEDIUM"] { font-size: 19px; }
         :root[data-font-size="LARGE"] { font-size: 22px; }
+      }
+
+      /* Transição Suave para UX Confortável */
+      html {
+        transition: font-size 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
 
       .content-area {
@@ -37,11 +50,6 @@
       }
       ::-webkit-scrollbar-thumb:hover {
         background: #94a3b8;
-      }
-
-      /* Suavizar transição de tamanho */
-      html {
-        transition: font-size 0.2s ease-in-out;
       }
     </style>
 <script type="importmap">
