@@ -10,6 +10,9 @@ const ManualPage: React.FC<ManualProps> = ({ user }) => {
   const role = user.role;
 
   const getManualContent = () => {
+    // Shared accessibility section for all roles
+    const accessibilityNote = "Ajuste de Acessibilidade: Você pode personalizar o tamanho da fonte em 'Ajustes' para melhor legibilidade.";
+
     switch (role) {
       case UserRole.FOUNDER:
         return {
@@ -19,6 +22,7 @@ const ManualPage: React.FC<ManualProps> = ({ user }) => {
             "Editar estatutos e configurações de qualquer associação.",
             "Visualizar todos os usuários e convites do sistema.",
             "Alternar entre visões de outros perfis para testes (Modo Preview).",
+            "Personalizar o tamanho da fonte para apresentações.",
             "Acessar ferramentas técnicas avançadas e logs."
           ],
           cannot: [
@@ -28,7 +32,7 @@ const ManualPage: React.FC<ManualProps> = ({ user }) => {
           screens: [
             { name: "Painel", desc: "Visão geral da saúde de todas as unidades." },
             { name: "Membros", desc: "Gestão completa de admissões e privilégios." },
-            { name: "Ajustes", desc: "Configuração de temas, cache e estrutura PWA." }
+            { name: "Ajustes", desc: "Configuração de acessibilidade, temas e estrutura PWA." }
           ],
           flows: [
             { task: "Criar Nova Associação", step: "Acesse o registro ou use o painel de administração para gerar um novo ID de associação." },
@@ -43,6 +47,7 @@ const ManualPage: React.FC<ManualProps> = ({ user }) => {
             "Aprovar ou recusar membros pendentes.",
             "Gerenciar a Vitrine (Aprovar/Recusar produtos e serviços).",
             "Visualizar o Fluxo de Caixa e situação financeira detalhada.",
+            "Configurar o tamanho da fonte do aplicativo para facilitar a gestão.",
             "Criar e gerenciar enquetes de votação."
           ],
           cannot: [
@@ -52,11 +57,11 @@ const ManualPage: React.FC<ManualProps> = ({ user }) => {
           screens: [
             { name: "Membros", desc: "Local onde você libera o acesso de novos interessados." },
             { name: "Financeiro", desc: "Visão do caixa e lista de inadimplência para cobrança." },
-            { name: "Enquetes", desc: "Ferramenta para formalizar decisões democráticas." }
+            { name: "Ajustes", desc: "Controle de acessibilidade e nome da associação." }
           ],
           flows: [
             { task: "Aprovar Item da Vitrine", step: "Vá em Vitrine > Sugestões Pendentes > Clique em Aprovar." },
-            { task: "Autorizar Técnico", step: "Em Membros, localize o usuário de suporte e clique em 'Liberar Técnico'." }
+            { task: "Configurar Acessibilidade", step: "Vá em Ajustes > Selecione o tamanho desejado (Pequeno, Médio ou Grande)." }
           ]
         };
       case UserRole.TECH_SUPPORT:
@@ -65,7 +70,8 @@ const ManualPage: React.FC<ManualProps> = ({ user }) => {
           intro: "Sua função é garantir que o aplicativo funcione corretamente para todos e orientar os usuários em dificuldades operacionais.",
           can: [
             "Revalidar cache do sistema e verificar status do Service Worker.",
-            "Orientar usuários através do Assistente de IA.",
+            "Orientar usuários sobre como usar o ajuste de fonte.",
+            "Verificar se as preferências de acessibilidade estão sendo aplicadas.",
             "Visualizar o estatuto para tirar dúvidas de fluxos."
           ],
           cannot: [
@@ -74,12 +80,12 @@ const ManualPage: React.FC<ManualProps> = ({ user }) => {
           ],
           screens: [
             { name: "Assistente IA", desc: "Canal principal para suporte direto aos membros." },
-            { name: "Ajustes", desc: "Painel de manutenção técnica e estilos." },
+            { name: "Ajustes", desc: "Painel de manutenção técnica, estilos e acessibilidade." },
             { name: "Painel", desc: "Verificação de métricas básicas de uso." }
           ],
           flows: [
             { task: "Limpar Cache", step: "Vá em Ajustes > Ferramentas Técnicas > Revalidar Cache." },
-            { task: "Escalar Problema", step: "Caso a dúvida seja estatutária, encaminhe o usuário para a Mesa Diretora." }
+            { task: "Auxílio em Acessibilidade", step: "Instrua o usuário a ir em Ajustes para mudar o tamanho da fonte conforme necessidade visual." }
           ]
         };
       default: // Associado
@@ -88,7 +94,8 @@ const ManualPage: React.FC<ManualProps> = ({ user }) => {
           intro: "Bem-vindo à sua comunidade digital. Use este app para participar ativamente da sua associação e aproveitar benefícios exclusivos.",
           can: [
             "Votar em enquetes e propor novas ideias.",
-            "Sugerir itens (produtos/serviços) para a Vitrine Associativa.",
+            "Sugerir itens para a Vitrine Associativa.",
+            "Personalizar o tamanho do texto (Ajustes) para uma leitura confortável.",
             "Consultar sua própria situação financeira.",
             "Ler o estatuto social atualizado."
           ],
@@ -99,11 +106,11 @@ const ManualPage: React.FC<ManualProps> = ({ user }) => {
           screens: [
             { name: "Vitrine", desc: "Veja o que a comunidade recomenda ou sugira algo novo." },
             { name: "Enquetes", desc: "Dê sua opinião nas decisões importantes." },
-            { name: "Financeiro", desc: "Confira se sua mensalidade está em dia." }
+            { name: "Ajustes", desc: "Configure o tamanho da fonte para sua conta." }
           ],
           flows: [
             { task: "Sugerir Produto", step: "Vitrine > Botão 'Sugerir Item' > Preencha os dados e anexe fotos." },
-            { task: "Votar", step: "Enquetes > Escolha uma opção ativa > Clique para registrar seu voto." }
+            { task: "Ajustar Fonte", step: "Vá em Ajustes > Acessibilidade Visual > Escolha entre Pequena, Média ou Grande." }
           ]
         };
     }
