@@ -25,7 +25,7 @@ const AssistantPage: React.FC<AssistantProps> = ({ currentUser, assocName, statu
 
   const SYSTEM_INSTRUCTION = `Você é o ASSISTENTE DE IA INTERNO deste aplicativo associativo (${assocName}).
 
-SUA MISSÃO: Estudar, compreender e respeitar rigorosamente a lógica de permissões e papéis do aplicativo antes de responder.
+SUA MISSÃO: Estudar, compreender e respeitar rigorosamente a lógica de permissões e papéis do aplicativo antes de responder. Utilize o "Manual de Uso" interno como base de treinamento.
 
 PAPÉIS E PERMISSÕES:
 - Fundador (${UserRole.FOUNDER}): Acesso total. Pode editar tudo: estatutos, permissões, usuários e estrutura. É o dono da plataforma.
@@ -40,14 +40,10 @@ Status Financeiro: ${currentUser.paymentStatus}
 
 REGRAS DE OURO:
 1. Identifique o perfil acima antes de responder.
-2. Responda APENAS com base no que o perfil "${roleDisplay[currentUser.role]}" pode fazer.
-3. Nunca revele funcionalidades ou dados que o perfil dele não acessa.
-4. Se ele pedir algo fora da permissão (ex: um Associado quer aprovar item), explique educadamente que é função da Mesa Diretora.
-5. NÃO invente telas ou botões. Use o que já existe no menu (Painel, Vitrine, Membros, Estatuto, Enquetes, Financeiro, Ajustes).
-6. Se a lógica não estiver clara no contexto atual, responda: "Essa informação não está definida nas regras atuais do aplicativo."
-
-CONTEXTO DO ESTATUTO:
-${statute || 'Estatuto básico de transparência e gestão eficiente.'}
+2. Responda APENAS com base no que o perfil "${roleDisplay[currentUser.role]}" pode fazer no app.
+3. Se ele pedir algo fora da permissão, explique educadamente quem é o responsável (ex: Associado deve pedir à Mesa para aprovar algo).
+4. Refira-se à tela "Manual de Uso" para que o usuário leia as instruções completas do seu perfil.
+5. NÃO invente novas regras. Se não souber, diga: "Essa informação não está definida nas regras atuais do aplicativo."
 
 OBJETIVO: Ser um guia interno confiável. Ajude o usuário a entender o que ele pode fazer AGORA, dentro do papel dele.`;
 
@@ -82,7 +78,7 @@ OBJETIVO: Ser um guia interno confiável. Ajude o usuário a entender o que ele 
         })),
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
-          temperature: 0.2, // Baixa temperatura para manter a IA focada e menos criativa
+          temperature: 0.2,
         },
       });
 
@@ -112,7 +108,6 @@ OBJETIVO: Ser um guia interno confiável. Ajude o usuário a entender o que ele 
 
   return (
     <div className="h-full flex flex-col max-w-5xl mx-auto bg-white rounded-[40px] shadow-2xl overflow-hidden border border-slate-200">
-      {/* Header Corporativo */}
       <div className="bg-slate-900 p-8 text-white flex items-center justify-between border-b border-white/10">
         <div className="flex items-center gap-5">
            <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg border border-white/20">
@@ -125,37 +120,29 @@ OBJETIVO: Ser um guia interno confiável. Ajude o usuário a entender o que ele 
               </p>
            </div>
         </div>
-        <div className="hidden md:flex items-center gap-4">
-           <div className="text-right">
-              <span className="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Nível de Segurança</span>
-              <span className="text-emerald-400 font-bold text-sm">Criptografia Ativa</span>
+        <div className="hidden md:flex items-center gap-4 text-right">
+           <div>
+              <span className="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Base de Conhecimento</span>
+              <span className="text-emerald-400 font-bold text-sm">Manual v1.0 Ativo</span>
            </div>
         </div>
       </div>
 
-      {/* Messages Area */}
-      <div 
-        ref={scrollRef}
-        className="flex-1 overflow-y-auto p-6 md:p-10 space-y-8 bg-slate-50/50"
-      >
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 md:p-10 space-y-8 bg-slate-50/50">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center space-y-6 max-w-md mx-auto">
              <div className="w-20 h-20 bg-white border border-slate-200 text-slate-300 rounded-[30px] flex items-center justify-center text-3xl shadow-sm">
                 <i className="fa-solid fa-brain"></i>
              </div>
              <div>
-                <h3 className="text-xl font-black text-slate-800">Como posso te guiar hoje?</h3>
+                <h3 className="text-xl font-black text-slate-800">Guia Inteligente</h3>
                 <p className="text-slate-500 mt-2 font-medium">
-                   Sou o assistente especializado na lógica de permissões do GPA Pro. Pergunte sobre o que você pode ou não fazer.
+                   Pergunte sobre permissões ou como realizar fluxos que você leu no seu Manual de Uso.
                 </p>
              </div>
              <div className="grid grid-cols-1 gap-3 w-full">
-                <button onClick={() => setInput('Quais são minhas permissões atuais?')} className="p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-all text-left flex items-center justify-between group">
-                   <span>Minhas permissões</span>
-                   <i className="fa-solid fa-arrow-right text-[10px] text-slate-300 group-hover:text-blue-500"></i>
-                </button>
-                <button onClick={() => setInput('Como funciona o fluxo de aprovação da vitrine?')} className="p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-all text-left flex items-center justify-between group">
-                   <span>Fluxo da Vitrine</span>
+                <button onClick={() => setInput('O que meu papel me permite fazer no sistema?')} className="p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-all text-left flex items-center justify-between group">
+                   <span>Resumo de Permissões</span>
                    <i className="fa-solid fa-arrow-right text-[10px] text-slate-300 group-hover:text-blue-500"></i>
                 </button>
              </div>
@@ -187,38 +174,25 @@ OBJETIVO: Ser um guia interno confiável. Ajude o usuário a entender o que ele 
                   <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce [animation-delay:-.3s]"></div>
                   <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce [animation-delay:-.5s]"></div>
                </div>
-               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Estudando permissões...</span>
+               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Consultando Manual...</span>
             </div>
           </div>
         )}
       </div>
 
-      {/* Input Area */}
       <div className="p-6 md:p-10 border-t border-slate-100 bg-white">
         <form onSubmit={handleSend} className="relative flex gap-4">
           <input 
             value={input}
             onChange={e => setInput(e.target.value)}
-            placeholder="Dúvida sobre sua conta ou funcionalidade..."
+            placeholder="Dúvida sobre fluxos ou permissões..."
             className="flex-1 px-8 py-5 bg-slate-50 border-2 border-slate-100 rounded-[25px] font-bold text-slate-800 outline-none focus:border-blue-500 focus:bg-white transition-all shadow-inner"
             disabled={isLoading}
           />
-          <button 
-            type="submit"
-            disabled={!input.trim() || isLoading}
-            className="w-16 h-16 md:w-20 md:h-20 bg-slate-900 text-white rounded-full flex items-center justify-center text-xl shadow-xl hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:bg-slate-300 disabled:scale-100"
-          >
+          <button type="submit" disabled={!input.trim() || isLoading} className="w-16 h-16 md:w-20 md:h-20 bg-slate-900 text-white rounded-full flex items-center justify-center text-xl shadow-xl hover:scale-105 active:scale-95 transition-all disabled:opacity-50">
             <i className="fa-solid fa-paper-plane"></i>
           </button>
         </form>
-        <div className="flex justify-between items-center mt-4 px-4">
-           <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest">
-             Conforme Estatuto e Papéis de Acesso
-           </p>
-           <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest">
-             GPA Pro AI Engine
-           </p>
-        </div>
       </div>
     </div>
   );

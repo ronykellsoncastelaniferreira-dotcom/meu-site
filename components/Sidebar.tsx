@@ -15,6 +15,7 @@ const Sidebar: React.FC<SidebarProps> = ({ user, actualRole, isOpen, setIsOpen, 
   const links = [
     { to: '/', icon: 'fa-chart-line', label: 'Painel', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.MEMBER, UserRole.TECH_SUPPORT] },
     { to: '/assistente', icon: 'fa-robot', label: 'Assistente IA', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.MEMBER, UserRole.TECH_SUPPORT] },
+    { to: '/manual', icon: 'fa-book-open', label: 'Manual de Uso', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.MEMBER, UserRole.TECH_SUPPORT] },
     { to: '/vitrine', icon: 'fa-store', label: 'Vitrine', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.MEMBER] },
     { to: '/usuarios', icon: 'fa-users', label: 'Membros', roles: [UserRole.FOUNDER, UserRole.BOARD] },
     { to: '/estatuto', icon: 'fa-scroll', label: 'Estatuto', roles: [UserRole.FOUNDER, UserRole.BOARD, UserRole.MEMBER, UserRole.TECH_SUPPORT] },
