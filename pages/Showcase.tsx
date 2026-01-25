@@ -57,7 +57,6 @@ const ShowcasePage: React.FC<ShowcaseProps> = ({ currentUser, showcaseItems, onU
     const availableSlots = 3 - formData.images.length;
     const filesToProcess = Array.from(files).slice(0, availableSlots);
 
-    // Fix: Explicitly type file as File to ensure it's recognized as a Blob for FileReader.readAsDataURL
     filesToProcess.forEach((file: File) => {
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -69,6 +68,8 @@ const ShowcasePage: React.FC<ShowcaseProps> = ({ currentUser, showcaseItems, onU
       };
       reader.readAsDataURL(file);
     });
+    // Reset input value to allow re-selection of same file if needed
+    e.target.value = '';
   };
 
   const removeImage = (index: number) => {
@@ -139,9 +140,16 @@ const ShowcasePage: React.FC<ShowcaseProps> = ({ currentUser, showcaseItems, onU
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {pendingItems.map(item => (
               <div key={item.id} className="bg-white border border-amber-100 rounded-2xl p-5 shadow-sm space-y-4">
-                <div className="h-32 bg-slate-100 rounded-xl overflow-hidden mb-2">
+                <div className="h-32 bg-slate-100 rounded-xl overflow-hidden mb-2 relative">
                    {item.images && item.images.length > 0 ? (
-                      <img src={item.images[0]} className="w-full h-full object-cover" alt={item.name} />
+                      <>
+                        <img src={item.images[0]} className="w-full h-full object-cover" alt={item.name} />
+                        {item.images.length > 1 && (
+                          <span className="absolute bottom-2 right-2 bg-black/50 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">
+                            + {item.images.length - 1} foto(s)
+                          </span>
+                        )}
+                      </>
                    ) : (
                       <div className="w-full h-full flex items-center justify-center text-slate-300">
                          <i className="fa-solid fa-image text-3xl"></i>
@@ -272,43 +280,45 @@ const ShowcasePage: React.FC<ShowcaseProps> = ({ currentUser, showcaseItems, onU
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-black text-slate-500 uppercase tracking-widest">Papel</label>
-                  <div className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-400">
-                    {isEditing ? 'Gestão' : 'Sugestão'}
-                  </div>
+                   <label className="text-sm font-black text-slate-500 uppercase tracking-widest">Membro</label>
+                   <div className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-400">
+                     {isEditing ? 'Gestão' : 'Sugestão'}
+                   </div>
                 </div>
               </div>
-              
-              {/* New Image Upload Field */}
-              <div className="space-y-2">
-                <label className="text-sm font-black text-slate-500 uppercase tracking-widest">Fotos (Máx. 3)</label>
-                <div className="flex items-center gap-4">
-                  <label className="cursor-pointer inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-3 rounded-2xl font-bold transition-all border border-slate-200 active:scale-95">
-                    <i className="fa-solid fa-camera text-lg"></i>
-                    <span className="text-sm">Adicionar fotos</span>
-                    <input 
-                      type="file" 
-                      multiple 
-                      accept="image/*" 
-                      className="hidden" 
-                      onChange={handleImageChange}
-                      disabled={formData.images.length >= 3}
-                    />
-                  </label>
-                  <div className="flex gap-2">
-                    {formData.images.map((img, idx) => (
-                      <div key={idx} className="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-200 shadow-sm">
-                        <img src={img} className="w-full h-full object-cover" alt={`Preview ${idx}`} />
-                        <button 
-                          type="button" 
-                          onClick={() => removeImage(idx)}
-                          className="absolute top-0 right-0 bg-red-500 text-white w-4 h-4 flex items-center justify-center rounded-bl-lg hover:bg-red-600 transition-colors"
-                        >
-                          <i className="fa-solid fa-xmark text-[8px]"></i>
-                        </button>
-                      </div>
-                    ))}
-                  </div>
+
+              {/* Minimalist Image Upload Section */}
+              <div className="flex items-center gap-3 py-2">
+                <label className="cursor-pointer flex items-center gap-2 text-blue-600 hover:text-blue-700 transition-colors group">
+                  <span className="text-xl group-active:scale-90 transition-transform">📷</span>
+                  <span className="text-xs font-black uppercase tracking-widest">Adicionar fotos</span>
+                  <input 
+                    type="file" 
+                    multiple 
+                    accept="image/*" 
+                    className="hidden" 
+                    onChange={handleImageChange}
+                    disabled={formData.images.length >= 3}
+                  />
+                </label>
+                
+                <div className="flex gap-2">
+                  {formData.images.map((img, idx) => (
+                    <div key={idx} className="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-200 shadow-sm group">
+                      <img src={img} className="w-full h-full object-cover" alt="" />
+                      <button 
+                        type="button" 
+                        onClick={() => removeImage(idx)}
+                        className="absolute inset-0 bg-red-500/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="Remover foto"
+                      >
+                        <i className="fa-solid fa-xmark text-xs"></i>
+                      </button>
+                    </div>
+                  ))}
+                  {formData.images.length === 0 && (
+                    <span className="text-[10px] text-slate-300 font-bold uppercase italic mt-1">(Opcional)</span>
+                  )}
                 </div>
               </div>
 
